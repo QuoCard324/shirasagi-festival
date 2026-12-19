@@ -841,6 +841,22 @@
       };
     }
 
+    function unprojectAtZ(px, py, z) {
+      const w = canvas.getBoundingClientRect().width || 800;
+      const h = canvas.getBoundingClientRect().height || 450;
+      const depth = 1 + z * 1.35;
+      const scale = 1 / depth;
+      const horizonY = h * 0.36;
+      const groundY = h * 0.9;
+      const baseGroundY = groundY - (groundY - horizonY) * (z / (0.65 + z * 0.72));
+      const x = (px - w * 0.5) / ((w * 0.42) * scale);
+      const y = (baseGroundY - py) / ((h * 0.34) * scale);
+      return {
+        x: Math.max(-1.05, Math.min(1.05, x)),
+        y: Math.max(0.05, Math.min(2.1, y)),
+      };
+    }
+
     function updateHUD() {
       const myRank = getRankName(state.myRating);
       const myCls = getRankClass(state.myRating);
@@ -978,13 +994,17 @@
         duration = 0.84;
         knuckleAmp = 0.18 + (1 - hNorm) * 0.22;
       } else if (pitch === 'slide') {
-        duration = 0.72;
-        curveAmp = (targetX >= startX ? 1 : -1) * 0.28;
+        // 自分の利き手（右側）から相手の右外（画面左側のゾーン外ギリギリ）へ対角線に抜ける軌道
+        // xは固定し、高さ（y）はカーソルの位置をそのまま使う
+        duration = 0.68;
+        startX = state.playerX + 0.26;
+        targetX = -0.56;
+        curveAmp = 0;
       }
 
       const boosted = state.feintBoost;
       if (boosted) {
-        duration = Math.max(0.24, duration * 0.78);
+        duration = Math.max(0.22, duration / 1.2);
         state.feintBoost = false;
       }
 
@@ -1082,18 +1102,23 @@
         const pitches = ['straight', 'knuckle', 'slide'];
         const pitch = pitches[Math.floor(Math.random() * pitches.length)];
         const outAttempt = Math.random() < 0.22;
-        const targetX = outAttempt ? (Math.random() < 0.5 ? -0.68 : 0.68) : (Math.random() - 0.5) * 0.65;
-        const targetY = outAttempt ? (Math.random() < 0.5 ? 0.35 : 1.75) : 0.8 + Math.random() * 0.6;
+        const startX = pitch === 'slide' ? state.oppX + 0.26 : state.oppX;
+        const targetX = pitch === 'slide'
+          ? -0.56
+          : (outAttempt ? (Math.random() < 0.5 ? -0.68 : 0.68) : (Math.random() - 0.5) * 0.65);
+        const targetY = pitch === 'slide'
+          ? 1.05
+          : (outAttempt ? (Math.random() < 0.5 ? 0.35 : 1.75) : 0.8 + Math.random() * 0.6);
         receiveThrow({
-          startX: state.oppX,
+          startX,
           startY: 1.25,
           targetX,
           targetY,
           pitch,
-          curveAmp: pitch === 'slide' ? (Math.random() < 0.5 ? -0.25 : 0.25) : 0,
+          curveAmp: 0,
           knuckleDir: Math.random() < 0.5 ? 1 : -1,
           knuckleAmp: 0.26,
-          duration: pitch === 'straight' ? 0.58 : pitch === 'knuckle' ? 0.86 : 0.76,
+          duration: pitch === 'straight' ? 0.58 : pitch === 'knuckle' ? 0.86 : 0.68,
         });
         addLog(`CPUがアタック！（${pitch === 'straight' ? 'ストレート' : pitch === 'knuckle' ? '無回転' : 'スライド'}）`, 'text-rose-300');
       }
@@ -1348,7 +1373,8 @@
 
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const pos = unprojectNear(e.clientX - rect.left, e.clientY - rect.top);
+      const z = state.phase === 'flying_to_you' ? 0.03 : 0.96;
+      const pos = unprojectAtZ(e.clientX - rect.left, e.clientY - rect.top, z);
       state.mouseX = pos.x;
       state.mouseY = pos.y;
     });
