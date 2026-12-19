@@ -659,6 +659,7 @@
     const BASE_RADIUS = 0.24;
 
     const RATE_STORAGE_KEY = 'extreme_kaironing_rating_v1';
+    const RATE_RESET_FLAG_KEY = 'extreme_kaironing_reset_done_v1';
     const NAME_STORAGE_KEY = 'extreme_kaironing_name_v1';
     const RANK_TABLE = [
       { min: 2300, name: '殿堂' },
@@ -687,6 +688,12 @@
 
     function loadMyRating() {
       try {
+        // 1回だけテスト用の殿堂データを10級（R1000）に強制リセット
+        if (!localStorage.getItem(RATE_RESET_FLAG_KEY)) {
+          localStorage.setItem(RATE_STORAGE_KEY, '1000');
+          localStorage.setItem(RATE_RESET_FLAG_KEY, '1');
+          return 1000;
+        }
         const saved = Number(localStorage.getItem(RATE_STORAGE_KEY));
         if (!Number.isNaN(saved) && saved >= 1000) return Math.floor(saved);
       } catch {}
