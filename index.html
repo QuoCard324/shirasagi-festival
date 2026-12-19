@@ -821,6 +821,7 @@
       phase: 'idle',
       intervalTimer: 0,
       nextTurnAfterInterval: null,
+      serveTimer: 0,
       selectedPitch: 'straight',
       actionCount: 0,
       feintBoost: false,
@@ -986,7 +987,7 @@
         idle: 'モードを選択して開始',
         janken: '先攻決定じゃんけん',
         interval: 'インターバル…',
-        my_attack: state.feintBoost ? 'あなたの攻撃（フェイント加速!）' : 'あなたの攻撃ターン',
+        my_attack: `あなたの攻撃（残り ${Math.max(0, state.serveTimer).toFixed(1)}s）`,
         juggling: state.feintBoost ? 'お手玉中（次球加速!）' : 'お手玉中（Space/右クリック）',
         flying_to_opp: '飛翔中…',
         opp_attack: '相手の攻撃ターン',
@@ -1028,6 +1029,11 @@
     function performAttack() {
       if (state.phase !== 'my_attack' && state.phase !== 'juggling') return;
       if (state.selectedPitch === 'feint') {
+        if (state.phase === 'my_attack') {
+          addLog('⚠️ ターンの最初はフェイントできません！', 'text-amber-300');
+          state.shakeTimer = 0.1;
+          return;
+        }
         if (state.actionCount >= 5) {
           awardPoint('opp', 'タッチ上限オーバー（6回目）！');
           return;
@@ -1080,7 +1086,7 @@
 
       const boosted = state.feintBoost;
       if (boosted) {
-        duration = Math.max(0.22, duration / 1.2);
+        duration = Math.max(0.22, duration / 1.05);
         state.feintBoost = false;
       }
 
@@ -1220,6 +1226,7 @@
         if (state.intervalTimer <= 0) {
           if (state.nextTurnAfterInterval === 'you') {
             state.phase = 'my_attack';
+            state.serveTimer = 5.0;
             state.actionCount = 0;
             showBanner('あなたのサーブ！', 0.9);
           } else {
@@ -1232,6 +1239,14 @@
           updateHUD();
         }
         return;
+      }
+
+      if (state.phase === 'my_attack') {
+        state.serveTimer -= dt;
+        if (state.serveTimer <= 0) {
+          awardPoint('opp', 'サーブ時間切れ（5秒オーバー）！');
+          return;
+        }
       }
 
       const moveSpeed = 1.95;
@@ -1618,6 +1633,7 @@
         showBanner('じゃんけん勝利！\nあなたが先攻', 1.4);
         addLog('じゃんけん勝利！あなたの先攻でスタート', 'text-emerald-400 font-bold');
         state.phase = 'my_attack';
+        state.serveTimer = 5.0;
       } else {
         showBanner('じゃんけん敗北…\n相手が先攻', 1.4);
         addLog('じゃんけん敗北…相手の先攻でスタート', 'text-rose-400 font-bold');
