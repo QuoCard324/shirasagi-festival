@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>エクストリームカイロニング Online v3.6</title>
+  <title>エクストリームカイロニング Online v3.7</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- PeerJS (WebRTC P2P通信用 CDN) -->
@@ -35,41 +35,195 @@
     .btn-sport:active {
       transform: scale(0.95);
     }
-    /* 段位別ネームタグ装飾 */
-    .rank-kyu {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.45);
+
+    /* 太鼓の達人風「段位｜名前」合体プレート */
+    .name-plate {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 0.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      overflow: hidden;
+      white-space: nowrap;
+      border: 1.5px solid #475569;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
     }
+    .name-plate-lg {
+      padding: 0.4rem 0.85rem;
+      font-size: 0.9rem;
+      border-radius: 0.65rem;
+    }
+    .name-plate-sm {
+      padding: 0.16rem 0.48rem;
+      font-size: 0.68rem;
+      border-radius: 0.4rem;
+    }
+    .plate-rank {
+      padding-right: 0.4rem;
+      border-right: 1px solid rgba(255, 255, 255, 0.28);
+      letter-spacing: 0.02em;
+    }
+    .plate-name {
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 段位別ネームプレート装飾 */
+    .rank-kyu {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.55));
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .rank-kyu .plate-rank { color: #6ee7b7; }
+
     .rank-dan-low {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.28));
-      color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.65);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(30, 58, 138, 0.55));
+      border-color: rgba(56, 189, 248, 0.7);
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
     }
+    .rank-dan-low .plate-rank { color: #bae6fd; }
+
+    /* 赤（六段〜九段）：少しの赤いオーラ */
     .rank-dan-high {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.32), rgba(220, 38, 38, 0.32));
-      color: #fecdd3;
-      border: 1px solid rgba(251, 113, 133, 0.75);
-      box-shadow: 0 0 10px rgba(244, 63, 94, 0.35);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.42), rgba(127, 29, 29, 0.65));
+      border-color: rgba(251, 113, 133, 0.85);
+      animation: aura-red 2.6s ease-in-out infinite;
     }
+    .rank-dan-high .plate-rank { color: #fecdd3; }
+    @keyframes aura-red {
+      0%, 100% { box-shadow: 0 0 8px rgba(244, 63, 94, 0.4); }
+      50% { box-shadow: 0 0 16px rgba(244, 63, 94, 0.75), 0 0 26px rgba(225, 29, 72, 0.35); }
+    }
+
+    /* 名人・達人共通シャイン */
+    .rank-meijin::after,
+    .rank-tatsujin::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      transform: skewX(-22deg);
+      animation: plate-shine 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes plate-shine {
+      0% { left: -60%; opacity: 0; }
+      15% { opacity: 1; }
+      45% { left: 130%; opacity: 0; }
+      100% { left: 130%; opacity: 0; }
+    }
+
+    /* 名人（銀の霞＋光沢） */
     .rank-meijin {
-      background: linear-gradient(135deg, #e2e8f0, #94a3b8, #f8fafc);
-      color: #0f172a;
-      border: 1px solid #f1f5f9;
-      box-shadow: 0 0 12px rgba(226, 232, 240, 0.55);
+      background: linear-gradient(135deg, #475569, #1e293b 50%, #334155);
+      border-color: #f1f5f9;
+      animation: mist-silver 3.6s ease-in-out infinite;
     }
+    .rank-meijin .plate-rank { color: #f8fafc; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6); }
+    @keyframes mist-silver {
+      0%, 100% { box-shadow: 0 0 10px rgba(226, 232, 240, 0.45), 0 0 22px rgba(148, 163, 184, 0.25); }
+      50% { box-shadow: 0 0 16px rgba(248, 250, 252, 0.78), 0 0 32px rgba(203, 213, 225, 0.45); }
+    }
+
+    /* 達人（紫の霞＋光沢＋キラキラ1つ） */
     .rank-tatsujin {
-      background: linear-gradient(135deg, #7e22ce, #c084fc, #6b21a8);
-      color: #faf5ff;
-      border: 1px solid #e9d5ff;
-      box-shadow: 0 0 14px rgba(192, 132, 252, 0.65);
+      background: linear-gradient(135deg, #581c87, #2e1065 55%, #4c1d95);
+      border-color: #e9d5ff;
+      animation: mist-purple 3.2s ease-in-out infinite;
     }
+    .rank-tatsujin .plate-rank { color: #f3e8ff; text-shadow: 0 0 8px rgba(192, 132, 252, 0.75); }
+    @keyframes mist-purple {
+      0%, 100% { box-shadow: 0 0 10px rgba(192, 132, 252, 0.5), 0 0 24px rgba(147, 51, 234, 0.3); }
+      50% { box-shadow: 0 0 18px rgba(216, 180, 254, 0.85), 0 0 36px rgba(168, 85, 247, 0.5); }
+    }
+    .rank-tatsujin::before {
+      content: '✦';
+      position: absolute;
+      right: 12%;
+      top: 10%;
+      font-size: 0.7rem;
+      color: #f3e8ff;
+      text-shadow: 0 0 6px #d8b4fe, 0 0 10px #a855f7;
+      animation: sparkle-one 2.6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes sparkle-one {
+      0%, 40%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+      55% { opacity: 1; transform: scale(1.25) rotate(25deg); }
+      70% { opacity: 0; transform: scale(0.5) rotate(45deg); }
+    }
+
+    /* 殿堂（金の霞＋超高速な鋭い金の雷＋キラキラ3つ） */
     .rank-dendo {
-      background: linear-gradient(135deg, #f59e0b, #fef08a, #d97706);
-      color: #451a03;
-      border: 1px solid #fef9c3;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
+      background: linear-gradient(135deg, #854d0e, #451a03 50%, #a16207);
+      border-color: #facc15;
+      animation: mist-gold 2.8s ease-in-out infinite;
+    }
+    .rank-dendo .plate-rank {
+      color: #fef08a;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+    }
+    @keyframes mist-gold {
+      0%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.55), 0 0 26px rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 20px rgba(254, 240, 138, 0.9), 0 0 40px rgba(245, 158, 11, 0.55); }
+    }
+    .rank-dendo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 90%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        #facc15 35%,
+        #fef08a 48%,
+        #ffffff 50%,
+        #fef08a 52%,
+        #facc15 65%,
+        transparent 100%
+      );
+      clip-path: polygon(
+        0% 58%, 22% 18%, 31% 46%, 54% 4%, 49% 40%, 74% 12%,
+        66% 48%, 100% 34%, 70% 72%, 56% 52%, 38% 96%, 41% 56%,
+        16% 84%, 25% 54%
+      );
+      filter: drop-shadow(0 0 6px #fef08a) drop-shadow(0 0 12px #f59e0b);
+      animation: dendo-lightning 2.2s cubic-bezier(0.2, 0.9, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes dendo-lightning {
+      0% { transform: translateX(-110%); opacity: 0; }
+      5% { opacity: 1; }
+      20% { transform: translateX(130%); opacity: 1; }
+      24%, 100% { transform: translateX(130%); opacity: 0; }
+    }
+    .rank-dendo::before {
+      content: '✦';
+      position: absolute;
+      right: 18%;
+      top: 12%;
+      font-size: 0.7rem;
+      color: #fef9c3;
+      text-shadow:
+        0 0 6px #facc15,
+        -48px 16px 0 rgba(254, 240, 138, 0.95),
+        -48px 16px 6px #f59e0b,
+        22px 12px 0 rgba(255, 255, 255, 0.95),
+        22px 12px 8px #facc15;
+      animation: sparkle-three 2.2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes sparkle-three {
+      0%, 30%, 100% { opacity: 0; transform: scale(0.4); }
+      45% { opacity: 1; transform: scale(1.15); }
+      65% { opacity: 0; transform: scale(0.5); }
     }
   </style>
 </head>
@@ -85,11 +239,13 @@
         <div>
           <h1 class="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-2 flex-wrap">
             エクストリームカイロニング
-            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v3.6 ホーム＆ネームタグ</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v3.7 復活版</span>
           </h1>
-          <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-            <span id="headerPlayerName" class="text-xs font-black text-white">プレイヤー</span>
-            <span id="headerRankBadge" class="px-2 py-0.5 rounded text-[10px] font-black rank-kyu">10級 R1000</span>
+          <div class="mt-0.5">
+            <div id="headerPlate" class="name-plate name-plate-sm rank-kyu">
+              <span id="headerRankBadge" class="plate-rank">10級 R1000</span>
+              <span id="headerPlayerName" class="plate-name">プレイヤー</span>
+            </div>
           </div>
         </div>
       </div>
@@ -147,14 +303,14 @@
     <div class="flex-1 flex flex-col gap-2 min-w-0">
       <!-- スコアボード -->
       <div class="grid grid-cols-3 items-center bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 shadow-lg">
-        <div class="flex items-center gap-3">
-          <div class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></div>
-          <div>
-            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 flex-wrap">
-              <span id="labelYou">あなた (YOU)</span>
-              <span id="rankBadgeYou" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black">10級 R1000</span>
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></div>
+          <div class="min-w-0">
+            <div id="plateYou" class="name-plate name-plate-sm rank-kyu max-w-full">
+              <span id="rankBadgeYou" class="plate-rank">10級 R1000</span>
+              <span id="labelYou" class="plate-name truncate">あなた</span>
             </div>
-            <div class="text-2xl sm:text-3xl font-black text-emerald-400 leading-none" id="scoreYou">0</div>
+            <div class="text-2xl sm:text-3xl font-black text-emerald-400 leading-none mt-0.5" id="scoreYou">0</div>
           </div>
         </div>
 
@@ -167,15 +323,15 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-3 text-right">
-          <div>
-            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-end gap-1.5 flex-wrap">
-              <span id="rankBadgeOpp" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-black">CPU</span>
-              <span id="labelOpp">相手 (CPU)</span>
+        <div class="flex items-center justify-end gap-3 text-right min-w-0">
+          <div class="min-w-0 flex flex-col items-end">
+            <div id="plateOpp" class="name-plate name-plate-sm rank-kyu max-w-full">
+              <span id="rankBadgeOpp" class="plate-rank">CPU</span>
+              <span id="labelOpp" class="plate-name truncate">相手 (CPU)</span>
             </div>
-            <div class="text-2xl sm:text-3xl font-black text-rose-400 leading-none" id="scoreOpp">0</div>
+            <div class="text-2xl sm:text-3xl font-black text-rose-400 leading-none mt-0.5" id="scoreOpp">0</div>
           </div>
-          <div class="w-3 h-3 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]"></div>
+          <div class="w-3 h-3 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185] shrink-0"></div>
         </div>
       </div>
 
@@ -327,11 +483,14 @@
         <p class="text-xs text-slate-400">Online P2P 対戦 / 段位レート対応</p>
       </div>
 
-      <!-- プレイヤー名 & 現在の段位 -->
+      <!-- プレイヤー名 & 現在の段位プレート -->
       <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col items-center gap-1.5 py-1">
           <span class="text-xs font-bold text-slate-400">現在の段位</span>
-          <span id="homeRankBadge" class="px-2.5 py-0.5 rounded text-xs font-black rank-kyu">10級 R1000</span>
+          <div id="homePlate" class="name-plate name-plate-lg rank-kyu">
+            <span id="homeRankBadge" class="plate-rank">10級 R1000</span>
+            <span id="homePlayerName" class="plate-name">プレイヤー</span>
+          </div>
         </div>
         <div>
           <label for="inputPlayerName" class="block text-xs font-bold text-slate-400 mb-1">プレイヤー名</label>
@@ -339,16 +498,6 @@
             <input id="inputPlayerName" type="text" maxlength="14" placeholder="名前を入力（例: カイロ太郎）" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
             <button id="btnSaveName" class="btn-sport px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-black whitespace-nowrap">
               保存
-            </button>
-          </div>
-        </div>
-        <!-- UI確認用：レート直接変更 -->
-        <div class="pt-2 border-t border-slate-800">
-          <label for="inputTestRating" class="block text-[11px] font-bold text-slate-400 mb-1">UI確認用：レート設定（1000以上）</label>
-          <div class="flex gap-2">
-            <input id="inputTestRating" type="number" min="1000" step="10" placeholder="例: 1800" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 font-mono" />
-            <button id="btnSetTestRating" class="btn-sport px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap">
-              反映
             </button>
           </div>
         </div>
@@ -378,12 +527,13 @@
   <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4 text-sm text-slate-200">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h2 class="text-lg font-black text-orange-400">エクストリームカイロニング v3.4 ルール</h2>
+        <h2 class="text-lg font-black text-orange-400">エクストリームカイロニング v3.7 ルール</h2>
         <button id="btnCloseRules" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
       </div>
       <ul class="space-y-2 list-disc list-inside text-xs sm:text-sm leading-relaxed text-slate-300">
         <li><strong class="text-white">有効ゾーン固定：</strong>有効ゾーン（腰〜頭）はコート中央に固定です。逃げてアウトにすることはできません。</li>
         <li><strong class="text-white">高さで性能変化：</strong><strong class="text-orange-300">ストレート</strong>は高いほど速く、<strong class="text-sky-300">無回転</strong>は低いほど終盤によく曲がります。</li>
+        <li><strong class="text-white">フェイント加速：</strong>フェイントの直後に打つ攻撃は、全球種で少し速くなります。</li>
         <li><strong class="text-white">バレー風ラリー：</strong>レシーブ(1) → お手玉/トス(2〜4) → アタック(最大5回目)。6回目や落下は失点。</li>
         <li><strong class="text-white">一歩踏み出し：</strong>足元の定位置サークルから踏み出して拾ったら、お手玉で時間を稼ぎ定位置へ戻ってから攻撃。</li>
         <li><strong class="text-white">良心ルール：</strong>アウト球に反応して取りに行き、取れなかった場合は相手得点。</li>
@@ -394,14 +544,12 @@
 
   <script>
     // =========================================================================
-    // エクストリームカイロニング Online v3.4
-    // 有効ゾーン中央固定＋レシーブ時自動踏み出し＋高さによる球種性能変化
+    // エクストリームカイロニング Online v3.7
     // =========================================================================
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Web Audio API 効果音（外部ファイル不要）
     let audioCtx = null;
     function playSound(type) {
       try {
@@ -446,14 +594,15 @@
 
     const el = {
       btnGoHome: document.getElementById('btnGoHome'),
+      headerPlate: document.getElementById('headerPlate'),
       headerPlayerName: document.getElementById('headerPlayerName'),
       headerRankBadge: document.getElementById('headerRankBadge'),
       homeModal: document.getElementById('homeModal'),
+      homePlate: document.getElementById('homePlate'),
+      homePlayerName: document.getElementById('homePlayerName'),
       homeRankBadge: document.getElementById('homeRankBadge'),
       inputPlayerName: document.getElementById('inputPlayerName'),
       btnSaveName: document.getElementById('btnSaveName'),
-      inputTestRating: document.getElementById('inputTestRating'),
-      btnSetTestRating: document.getElementById('btnSetTestRating'),
       btnHomeCPU: document.getElementById('btnHomeCPU'),
       btnHomeHost: document.getElementById('btnHomeHost'),
       btnHomeGuest: document.getElementById('btnHomeGuest'),
@@ -471,6 +620,8 @@
       inputRoomId: document.getElementById('inputRoomId'),
       btnConnectGuest: document.getElementById('btnConnectGuest'),
       guestStatus: document.getElementById('guestStatus'),
+      plateYou: document.getElementById('plateYou'),
+      plateOpp: document.getElementById('plateOpp'),
       labelYou: document.getElementById('labelYou'),
       labelOpp: document.getElementById('labelOpp'),
       rankBadgeYou: document.getElementById('rankBadgeYou'),
@@ -505,9 +656,8 @@
     };
 
     const ZONE = { halfWidth: 0.42, yMin: 0.65, yMax: 1.55 };
-    const BASE_RADIUS = 0.24; // 定位置サークルの半径
+    const BASE_RADIUS = 0.24;
 
-    // 段位・レートシステム（localStorageに保存）
     const RATE_STORAGE_KEY = 'extreme_kaironing_rating_v1';
     const NAME_STORAGE_KEY = 'extreme_kaironing_name_v1';
     const RANK_TABLE = [
@@ -542,13 +692,11 @@
       } catch {}
       return 1000;
     }
-
     function saveMyRating(val) {
       const clamped = Math.max(1000, Math.floor(val));
       try { localStorage.setItem(RATE_STORAGE_KEY, String(clamped)); } catch {}
       return clamped;
     }
-
     function loadMyName() {
       try {
         const saved = localStorage.getItem(NAME_STORAGE_KEY);
@@ -556,20 +704,15 @@
       } catch {}
       return 'プレイヤー';
     }
-
     function saveMyName(name) {
       const cleaned = (name || '').trim().slice(0, 14) || 'プレイヤー';
       try { localStorage.setItem(NAME_STORAGE_KEY, cleaned); } catch {}
       return cleaned;
     }
-
     function getRankName(rating) {
-      for (const r of RANK_TABLE) {
-        if (rating >= r.min) return r.name;
-      }
+      for (const r of RANK_TABLE) if (rating >= r.min) return r.name;
       return '10級';
     }
-
     function getRankClass(rating) {
       if (rating >= 2300) return 'rank-dendo';
       if (rating >= 2000) return 'rank-tatsujin';
@@ -578,12 +721,13 @@
       if (rating >= 1150) return 'rank-dan-low';
       return 'rank-kyu';
     }
-
+    function applyPlateClass(plateEl, cls) {
+      plateEl.className = plateEl.className.replace(/\brank-(kyu|dan-low|dan-high|meijin|tatsujin|dendo)\b/g, '').trim() + ' ' + cls;
+    }
     function calcEloDelta(myR, oppR, won) {
       const K = 32;
       const expected = 1 / (1 + Math.pow(10, (oppR - myR) / 400));
-      const actual = won ? 1 : 0;
-      return Math.round(K * (actual - expected));
+      return Math.round(K * ((won ? 1 : 0) - expected));
     }
 
     const state = {
@@ -597,22 +741,18 @@
       oppRating: 1000,
       myHand: null,
       oppHand: null,
-
       scoreYou: 0,
       scoreOpp: 0,
-      // phase: 'idle' | 'janken' | 'interval' | 'my_attack' | 'juggling' | 'flying_to_opp' | 'opp_attack' | 'flying_to_you' | 'conscience' | 'gameover'
       phase: 'idle',
       intervalTimer: 0,
       nextTurnAfterInterval: null,
-
       selectedPitch: 'straight',
       actionCount: 0,
-      playerX: 0, // 自分の左右立ち位置 (-0.85 〜 +0.85) -> 有効ゾーンもこれに連動！
+      feintBoost: false,
+      playerX: 0,
       keys: { left: false, right: false },
-
       mouseX: 0,
       mouseY: 1.1,
-
       kairo: {
         active: false,
         x: 0, y: 1.1, z: 0,
@@ -625,12 +765,10 @@
         knuckleAmp: 0.25,
         progress: 0, duration: 0.44,
       },
-
       oppX: 0,
       oppFeintAnim: 0,
       oppKairoY: 1.1,
       oppJuggling: false,
-
       shakeTimer: 0,
       bannerTimer: 0,
       cpuTimer: 0,
@@ -657,43 +795,107 @@
       return Math.abs(state.playerX) > BASE_RADIUS;
     }
 
-    // 有効ゾーン判定（centerX を指定するとその位置を中心に判定）
-    function isInsideZone(x, y, centerX = 0) {
-      return x >= centerX - ZONE.halfWidth && x <= centerX + ZONE.halfWidth && y >= ZONE.yMin && y <= ZONE.yMax;
+    function isInsideZone(x, y, margin = 0) {
+      return Math.abs(x) <= ZONE.halfWidth + margin && y >= ZONE.yMin - margin && y <= ZONE.yMax + margin;
     }
 
     function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
     function project(x, y, z) {
-      const w = canvas.getBoundingClientRect().width;
-      const h = canvas.getBoundingClientRect().height;
-      const scale = 1 - z * 0.54;
+      const w = canvas.getBoundingClientRect().width || 800;
+      const h = canvas.getBoundingClientRect().height || 450;
+      const depth = 1 + z * 1.35;
+      const scale = 1 / depth;
       const horizonY = h * 0.36;
-      const floorNearY = h * 0.94;
-      const floorY = floorNearY + (horizonY - floorNearY) * (z * 0.92);
-      return {
-        x: w * 0.5 + x * (w * 0.42) * scale,
-        y: floorY - y * (h * 0.36) * scale,
-        scale,
-      };
+      const groundY = h * 0.9;
+      const px = w * 0.5 + x * (w * 0.42) * scale;
+      const py = groundY - (groundY - horizonY) * (z / (0.65 + z * 0.72)) - y * (h * 0.34) * scale;
+      return { x: px, y: py, scale };
     }
 
     function unprojectNear(px, py) {
-      const w = canvas.getBoundingClientRect().width;
-      const h = canvas.getBoundingClientRect().height;
-      const floorNearY = h * 0.94;
+      const w = canvas.getBoundingClientRect().width || 800;
+      const h = canvas.getBoundingClientRect().height || 450;
+      const groundY = h * 0.9;
+      const x = (px - w * 0.5) / (w * 0.42);
+      const y = (groundY - py) / (h * 0.34);
       return {
-        x: Math.max(-1.05, Math.min(1.05, (px - w * 0.5) / (w * 0.42))),
-        y: Math.max(0.05, Math.min(2.25, (floorNearY - py) / (h * 0.36))),
+        x: Math.max(-1.05, Math.min(1.05, x)),
+        y: Math.max(0.05, Math.min(2.1, y)),
       };
+    }
+
+    function updateHUD() {
+      const myRank = getRankName(state.myRating);
+      const myCls = getRankClass(state.myRating);
+      el.headerPlayerName.textContent = state.myName;
+      el.headerRankBadge.textContent = `${myRank} R${state.myRating}`;
+      applyPlateClass(el.headerPlate, myCls);
+
+      el.homePlayerName.textContent = state.myName;
+      el.homeRankBadge.textContent = `${myRank} R${state.myRating}`;
+      applyPlateClass(el.homePlate, myCls);
+
+      el.labelYou.textContent = state.myName;
+      el.rankBadgeYou.textContent = `${myRank} R${state.myRating}`;
+      applyPlateClass(el.plateYou, myCls);
+
+      if (state.mode === 'cpu') {
+        el.labelOpp.textContent = '相手 (CPU)';
+        el.rankBadgeOpp.textContent = 'CPU';
+        applyPlateClass(el.plateOpp, 'rank-kyu');
+      } else {
+        const oppRank = getRankName(state.oppRating);
+        el.labelOpp.textContent = state.oppName || '相手';
+        el.rankBadgeOpp.textContent = `${oppRank} R${state.oppRating}`;
+        applyPlateClass(el.plateOpp, getRankClass(state.oppRating));
+      }
+
+      el.scoreYou.textContent = state.scoreYou;
+      el.scoreOpp.textContent = state.scoreOpp;
+
+      const isDeuce = state.scoreYou >= 4 && state.scoreOpp >= 4;
+      el.deuceBadge.classList.toggle('hidden', !isDeuce);
+
+      el.actionCountText.textContent = `${state.actionCount} / 5`;
+      const pips = el.actionPips.children;
+      for (let i = 0; i < 5; i++) {
+        pips[i].className = i < state.actionCount ? 'h-3 rounded bg-amber-400 shadow-[0_0_6px_#fbbf24]' : 'h-3 rounded bg-slate-800';
+      }
+
+      const outBase = isOutOfBase();
+      if (outBase) {
+        el.stanceStatus.textContent = '踏み出し中！（戻れ）';
+        el.stanceStatus.className = 'font-black text-rose-400';
+      } else {
+        el.stanceStatus.textContent = state.feintBoost ? '定位置 OK（加速中!）' : '定位置 OK';
+        el.stanceStatus.className = state.feintBoost ? 'font-black text-amber-300' : 'font-black text-emerald-400';
+      }
+      el.stepWarning.classList.toggle('hidden', !(outBase && (state.phase === 'juggling' || state.phase === 'my_attack')));
+      el.btnToss.disabled = !(state.phase === 'juggling' || state.phase === 'my_attack');
+
+      const turnMap = {
+        idle: 'モードを選択して開始',
+        janken: '先攻決定じゃんけん',
+        interval: 'インターバル…',
+        my_attack: state.feintBoost ? 'あなたの攻撃（フェイント加速!）' : 'あなたの攻撃ターン',
+        juggling: state.feintBoost ? 'お手玉中（次球加速!）' : 'お手玉中（Space/右クリック）',
+        flying_to_opp: '飛翔中…',
+        opp_attack: '相手の攻撃ターン',
+        flying_to_you: 'レシーブせよ！',
+        conscience: '良心確認中…',
+        gameover: '試合終了',
+      };
+      el.turnBadge.textContent = turnMap[state.phase] || '';
     }
 
     function setPitch(pitch) {
@@ -706,147 +908,10 @@
       });
     }
 
-    function updateHUD() {
-      el.scoreYou.textContent = state.scoreYou;
-      el.scoreOpp.textContent = state.scoreOpp;
-
-      const myRankName = getRankName(state.myRating);
-      const myRankClass = getRankClass(state.myRating);
-      const myRankText = `${myRankName} R${state.myRating}`;
-
-      el.headerPlayerName.textContent = state.myName;
-      el.headerRankBadge.textContent = myRankText;
-      el.headerRankBadge.className = `px-2 py-0.5 rounded text-[10px] font-black ${myRankClass}`;
-
-      el.homeRankBadge.textContent = myRankText;
-      el.homeRankBadge.className = `px-2.5 py-0.5 rounded text-xs font-black ${myRankClass}`;
-
-      el.labelYou.textContent = state.myName;
-      el.rankBadgeYou.textContent = myRankText;
-      el.rankBadgeYou.className = `px-1.5 py-0.5 rounded text-[10px] font-black ${myRankClass}`;
-
-      if (state.mode === 'cpu' || !state.mode) {
-        el.labelOpp.textContent = '相手 (CPU)';
-        el.rankBadgeOpp.textContent = 'CPU';
-        el.rankBadgeOpp.className = 'px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-black';
-      } else {
-        el.labelOpp.textContent = state.oppName;
-        el.rankBadgeOpp.textContent = `${getRankName(state.oppRating)} R${state.oppRating}`;
-        el.rankBadgeOpp.className = `px-1.5 py-0.5 rounded text-[10px] font-black ${getRankClass(state.oppRating)}`;
-      }
-
-      if (isOutOfBase()) {
-        el.stanceStatus.textContent = '踏み出し中（戻り必須）';
-        el.stanceStatus.className = 'font-black text-rose-400';
-        el.stepWarning.classList.remove('hidden');
-      } else {
-        el.stanceStatus.textContent = '定位置 OK';
-        el.stanceStatus.className = 'font-black text-emerald-400';
-        el.stepWarning.classList.add('hidden');
-      }
-
-      const map = {
-        idle: 'モードを選択して開始',
-        janken: 'じゃんけん中…',
-        interval: '得点確認中（インターバル）…',
-        my_attack: 'あなたのサーブ（左クリックで攻撃）',
-        juggling: 'お手玉中！（[Space]でトス / 左クリックで攻撃）',
-        flying_to_opp: 'カイロ飛行中 → 相手へ',
-        opp_attack: '相手ターン（サーブ準備中…）',
-        flying_to_you: '有効ゾーンを合わせて左クリックで拾う！',
-        conscience: '良心確認中…',
-        gameover: '試合終了',
-      };
-      el.turnBadge.textContent = map[state.phase] || '';
-      el.btnToss.disabled = !(state.phase === 'juggling' || state.phase === 'my_attack');
-    }
-
-    function checkGameOver() {
-      const you = state.scoreYou, opp = state.scoreOpp;
-      let winner = null;
-      if (you >= 10) winner = 'you';
-      else if (opp >= 10) winner = 'opp';
-      else if (you >= 5 && you - opp >= 2) winner = 'you';
-      else if (opp >= 5 && opp - you >= 2) winner = 'opp';
-
-      if (winner) {
-        state.phase = 'gameover';
-        el.gameOverModal.classList.remove('hidden');
-        el.gameOverEmoji.textContent = winner === 'you' ? '🏆' : '😭';
-        el.gameOverTitle.textContent = winner === 'you' ? 'VICTORY! 勝利！' : 'DEFEAT... 敗北';
-        el.gameOverScore.textContent = `${you} - ${opp}`;
-
-        // 対人戦のみレート・段位を更新して保存
-        if (state.mode !== 'cpu') {
-          const oldR = state.myRating;
-          const oldRank = getRankName(oldR);
-          const rawDelta = calcEloDelta(oldR, state.oppRating, winner === 'you');
-          const newR = saveMyRating(oldR + rawDelta);
-          const actualDelta = newR - oldR;
-          const newRank = getRankName(newR);
-          state.myRating = newR;
-
-          const sign = actualDelta >= 0 ? `+${actualDelta}` : `${actualDelta}`;
-          let msg = `レート変動: ${oldR} → ${newR} (${sign})`;
-          if (oldRank !== newRank) {
-            msg += actualDelta > 0 ? `\n🎉 昇段！ ${oldRank} → ${newRank}` : `\n降段… ${oldRank} → ${newRank}`;
-          }
-          el.gameOverRankInfo.textContent = msg;
-          el.gameOverRankInfo.className = 'text-xs sm:text-sm font-bold bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-2.5 text-amber-300 whitespace-pre-line';
-          el.gameOverRankInfo.classList.remove('hidden');
-
-          if (state.conn?.open) {
-            state.conn.send({ type: 'profile', name: state.myName, rating: state.myRating });
-          }
-          addLog(`レート更新: ${oldR} → ${newR} (${sign}) [${newRank}]`, 'text-amber-300 font-bold');
-        } else {
-          el.gameOverRankInfo.textContent = 'CPU戦のためレート変動はありません';
-          el.gameOverRankInfo.className = 'text-xs font-bold bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2 text-slate-400';
-          el.gameOverRankInfo.classList.remove('hidden');
-        }
-
-        addLog(winner === 'you' ? '試合終了：あなたの勝利！' : '試合終了：相手の勝利…', 'text-amber-300 font-bold');
-        updateHUD();
-        return true;
-      }
-      return false;
-    }
-
-    function awardPoint(winner, reason, sync = true) {
-      if (state.phase === 'gameover') return;
-      playSound('whistle');
-      state.kairo.active = false;
-      state.oppJuggling = false;
-      state.actionCount = 0;
-
-      if (winner === 'you') {
-        state.scoreYou++;
-        showBanner(`得点！あなた +1\n${reason}`, 1.8);
-        addLog(`あなた +1点（${reason}）`, 'text-emerald-400 font-bold');
-      } else {
-        state.scoreOpp++;
-        showBanner(`失点… 相手 +1\n${reason}`, 1.8);
-        addLog(`相手 +1点（${reason}）`, 'text-rose-400 font-bold');
-      }
-
-      if (sync && state.mode !== 'cpu' && state.conn?.open) {
-        state.conn.send({ type: 'score', winner: winner === 'you' ? 'opp' : 'you', reason });
-      }
-      if (checkGameOver()) return;
-
-      // 得点後の確実なインターバル（1.8秒）
-      state.phase = 'interval';
-      state.intervalTimer = 1.8;
-      state.nextTurnAfterInterval = winner;
-      state.actionCount = 0;
-      updateHUD();
-    }
-
-    // お手玉（トス）
     function performJuggle() {
       if (state.phase !== 'juggling' && state.phase !== 'my_attack') return;
       if (state.actionCount >= 5) {
-        awardPoint('opp', '6タッチ反則（1ターン5回まで）！');
+        awardPoint('opp', 'タッチ上限オーバー（6回目）！');
         return;
       }
       state.phase = 'juggling';
@@ -854,207 +919,177 @@
       state.kairo.active = true;
       state.kairo.z = 0.05;
       state.kairo.x = state.playerX;
-      if (state.kairo.y < 0.7) state.kairo.y = 0.95;
-      state.kairo.vy = 2.75;
-      state.kairo.vx = 0;
-
+      state.kairo.y = Math.max(0.85, state.kairo.y);
+      state.kairo.vy = 2.6;
       playSound('juggle');
-      addLog(`お手玉（トス）！タッチ ${state.actionCount}/5`, 'text-indigo-300');
-      if (state.mode !== 'cpu' && state.conn?.open) {
-        state.conn.send({ type: 'juggle' });
-      }
+      if (state.mode !== 'cpu' && state.conn?.open) state.conn.send({ type: 'juggle' });
       updateHUD();
     }
 
-    // アタック（投げる）
     function performAttack() {
       if (state.phase !== 'my_attack' && state.phase !== 'juggling') return;
-
-      if (isOutOfBase()) {
-        showBanner('定位置に戻ってからアタック！', 1.1);
-        addLog('反則警告：踏み出し中は攻撃できません（A/Dで中央へ）', 'text-rose-400');
-        return;
-      }
-
       if (state.selectedPitch === 'feint') {
         if (state.actionCount >= 5) {
-          awardPoint('opp', '6タッチ反則（フェイントで制限超過）！');
+          awardPoint('opp', 'タッチ上限オーバー（6回目）！');
           return;
         }
-        state.actionCount++;
         state.phase = 'juggling';
+        state.actionCount++;
+        state.feintBoost = true;
         state.kairo.active = true;
         state.kairo.z = 0.05;
         state.kairo.x = state.playerX;
         state.kairo.y = 1.25;
         state.kairo.vy = 2.1;
         playSound('juggle');
-        showBanner('フェイント！', 0.65);
-        addLog(`フェイントで不意をついた！（タッチ ${state.actionCount}/5）`, 'text-amber-300');
-        if (state.mode !== 'cpu' && state.conn?.open) {
-          state.conn.send({ type: 'feint' });
-        }
+        addLog(`フェイント！（タッチ ${state.actionCount}/5）次の攻撃が少し速くなる！`, 'text-amber-300');
+        if (state.mode !== 'cpu' && state.conn?.open) state.conn.send({ type: 'feint' });
         updateHUD();
         return;
       }
 
-      if (state.actionCount >= 5) {
-        awardPoint('opp', '6タッチ反則（1ターン5回まで）！');
+      if (isOutOfBase()) {
+        addLog('⚠️ 踏み出し中は攻撃できません！[A]/[D] で定位置サークルへ戻って！', 'text-rose-400');
+        state.shakeTimer = 0.14;
         return;
       }
-      state.actionCount++;
-      playSound('attack');
 
       const pitch = state.selectedPitch;
       let startX = state.playerX;
-      let targetX = state.mouseX;
-      let targetY = state.mouseY;
+      let startY = state.kairo.active ? state.kairo.y : 1.15;
+      let targetX = Math.max(-0.9, Math.min(0.9, state.mouseX));
+      let targetY = Math.max(0.25, Math.min(1.85, state.mouseY));
       let curveAmp = 0;
-      let wobbleFreq = 0;
-      let knuckleDir = Math.random() < 0.5 ? 1 : -1;
       let knuckleAmp = 0.25;
-      let duration = 0.44;
+      let knuckleDir = Math.random() < 0.5 ? 1 : -1;
+      let duration = 0.58;
 
-      // 有効ゾーン内の高さを 0（低い）〜 1（高い）に正規化
-      const normH = Math.max(0, Math.min(1, (targetY - ZONE.yMin) / (ZONE.yMax - ZONE.yMin)));
-
+      const hNorm = Math.max(0, Math.min(1, (startY - 0.5) / 1.1));
       if (pitch === 'straight') {
-        curveAmp = (Math.random() - 0.5) * 0.015;
-        wobbleFreq = 1.0;
-        // ストレート：高いほど超高速(0.36s)、低いほど少し遅め(0.48s)
-        duration = 0.48 - normH * 0.12;
+        duration = 0.56 - hNorm * 0.18;
       } else if (pitch === 'knuckle') {
-        curveAmp = 0;
-        wobbleFreq = 12.0;
-        duration = 0.96;
-        // 無回転：低いほどよく曲がる（ただし極端な差にはしない: 0.20〜0.30）
-        knuckleAmp = 0.30 - normH * 0.10;
+        duration = 0.84;
+        knuckleAmp = 0.18 + (1 - hNorm) * 0.22;
       } else if (pitch === 'slide') {
-        startX = state.playerX + 0.28;
-        targetX = -0.68;
-        targetY = Math.max(ZONE.yMin + 0.12, Math.min(ZONE.yMax - 0.12, targetY));
-        curveAmp = 0.06;
-        wobbleFreq = 0;
-        duration = 0.78;
+        duration = 0.72;
+        curveAmp = (targetX >= startX ? 1 : -1) * 0.28;
       }
 
-      state.kairo.active = true;
-      state.kairo.startX = startX;
-      state.kairo.startY = 1.15;
-      state.kairo.startZ = 0.04;
-      state.kairo.targetX = targetX;
-      state.kairo.targetY = targetY;
-      state.kairo.targetZ = 0.96;
-      state.kairo.pitch = pitch;
-      state.kairo.curveAmp = curveAmp;
-      state.kairo.wobbleFreq = wobbleFreq;
-      state.kairo.knuckleDir = knuckleDir;
-      state.kairo.knuckleAmp = knuckleAmp;
-      state.kairo.progress = 0;
-      state.kairo.duration = duration;
+      const boosted = state.feintBoost;
+      if (boosted) {
+        duration = Math.max(0.24, duration * 0.78);
+        state.feintBoost = false;
+      }
 
-      const pitchLabel = pitch === 'straight' ? `ストレート（高速）`
-        : pitch === 'knuckle' ? '無回転（ナックル）'
-        : 'スライド（対角線外し）';
-
+      state.kairo = {
+        active: true,
+        x: startX, y: startY, z: 0.05,
+        vy: 0, vx: 0,
+        startX, startY, startZ: 0.05,
+        targetX, targetY, targetZ: 1.0,
+        pitch, curveAmp, wobbleFreq: 0,
+        knuckleDir, knuckleAmp,
+        progress: 0, duration,
+      };
+      state.actionCount = 0;
       state.phase = 'flying_to_opp';
-      addLog(`アタック：${pitchLabel}（${isInsideZone(targetX, targetY, 0) ? '有効' : 'アウト狙い'}）`, 'text-sky-300');
+      playSound('attack');
 
+      const label = pitch === 'straight' ? 'ストレート' : pitch === 'knuckle' ? '無回転' : 'スライド';
+      addLog(`アタック：${label}${boosted ? '【フェイント加速!】' : ''}（${isInsideZone(targetX, targetY, 0) ? '有効' : 'アウト狙い'}）`, boosted ? 'text-amber-300 font-bold' : 'text-sky-300');
       if (state.mode !== 'cpu' && state.conn?.open) {
-        state.conn.send({
-          type: 'throw',
-          pitch,
-          startX: -startX,
-          targetX: -targetX,
-          targetY,
-          curveAmp: -curveAmp,
-          wobbleFreq,
-          knuckleDir: -knuckleDir,
-          knuckleAmp,
-          duration,
-        });
+        state.conn.send({ type: 'throw', startX, startY, targetX, targetY, pitch, curveAmp, knuckleDir, knuckleAmp, duration });
       }
       updateHUD();
     }
 
     function receiveThrow(data) {
-      state.oppJuggling = false;
-      state.kairo.active = true;
-      state.kairo.startX = data.startX !== undefined ? data.startX : state.oppX;
-      state.kairo.startY = 1.15;
-      state.kairo.startZ = 0.96;
-      state.kairo.targetX = data.targetX;
-      state.kairo.targetY = data.targetY;
-      state.kairo.targetZ = 0.02;
-      state.kairo.pitch = data.pitch;
-      state.kairo.curveAmp = data.curveAmp;
-      state.kairo.wobbleFreq = data.wobbleFreq;
-      state.kairo.knuckleDir = data.knuckleDir || 1;
-      state.kairo.knuckleAmp = data.knuckleAmp !== undefined ? data.knuckleAmp : 0.25;
-      state.kairo.progress = 0;
-      state.kairo.duration = data.duration;
-
-      state.actionCount = 0;
+      state.kairo = {
+        active: true,
+        x: data.startX, y: data.startY, z: 1.0,
+        vy: 0, vx: 0,
+        startX: data.startX, startY: data.startY, startZ: 1.0,
+        targetX: data.targetX, targetY: data.targetY, targetZ: 0.03,
+        pitch: data.pitch || 'straight',
+        curveAmp: data.curveAmp || 0,
+        wobbleFreq: 0,
+        knuckleDir: data.knuckleDir || 1,
+        knuckleAmp: data.knuckleAmp || 0.25,
+        progress: 0,
+        duration: data.duration || 0.62,
+      };
       state.phase = 'flying_to_you';
-      const label = data.pitch === 'straight' ? '超高速ストレート'
-        : data.pitch === 'knuckle' ? '無回転（ナックル）'
-        : 'スライド（！？）';
-      addLog(`相手の攻撃！${label}が飛んでくる！`, 'text-orange-300');
+      playSound('attack');
       updateHUD();
     }
 
-    // CPU思考
-    function cpuStep(dt) {
-      if (state.mode !== 'cpu' || state.phase !== 'opp_attack') return;
+    function awardPoint(winner, reason, sync = true) {
+      playSound('whistle');
+      state.kairo.active = false;
+      state.feintBoost = false;
+      state.actionCount = 0;
+      if (winner === 'you') {
+        state.scoreYou++;
+        showBanner(`得点！\n${reason}`, 1.4);
+        addLog(`★ あなたに+1点：${reason}`, 'text-emerald-400 font-bold');
+      } else {
+        state.scoreOpp++;
+        showBanner(`失点…\n${reason}`, 1.4);
+        addLog(`× 相手に+1点：${reason}`, 'text-rose-400 font-bold');
+      }
 
-      if (state.cpuTimer > 0) {
-        state.cpuTimer -= dt;
+      if (sync && state.mode !== 'cpu' && state.conn?.open) {
+        state.conn.send({ type: 'score', winner: winner === 'you' ? 'opp' : 'you', reason });
+      }
+
+      const win = (state.scoreYou >= 5 && state.scoreYou - state.scoreOpp >= 2) || state.scoreYou >= 10;
+      const lose = (state.scoreOpp >= 5 && state.scoreOpp - state.scoreYou >= 2) || state.scoreOpp >= 10;
+      if (win || lose) {
+        state.phase = 'gameover';
+        el.gameOverEmoji.textContent = win ? '🏆' : '😭';
+        el.gameOverTitle.textContent = win ? 'VICTORY!' : 'DEFEAT...';
+        el.gameOverScore.textContent = `${state.scoreYou} - ${state.scoreOpp}`;
+        if (state.mode !== 'cpu') {
+          const delta = calcEloDelta(state.myRating, state.oppRating, win);
+          state.myRating = saveMyRating(state.myRating + delta);
+          el.gameOverRankInfo.textContent = `レート変動：${delta >= 0 ? '+' : ''}${delta} → R${state.myRating}（${getRankName(state.myRating)}）`;
+          el.gameOverRankInfo.classList.remove('hidden');
+        } else {
+          el.gameOverRankInfo.classList.add('hidden');
+        }
+        el.gameOverModal.classList.remove('hidden');
+        updateHUD();
         return;
       }
 
-      state.oppJuggling = false;
-      const r = Math.random();
-      const pitch = r < 0.42 ? 'straight' : (r < 0.74 ? 'knuckle' : 'slide');
-      let startX = state.oppX;
-      let tx = (Math.random() * 2 - 1) * 0.45;
-      let ty = 0.78 + Math.random() * 0.65;
-      let duration = 0.46;
-      let curveAmp = 0.015;
-      let wobbleFreq = 1.0;
-      let knuckleDir = Math.random() < 0.5 ? 1 : -1;
-      let knuckleAmp = 0.25;
+      state.phase = 'interval';
+      state.intervalTimer = 1.6;
+      state.nextTurnAfterInterval = winner === 'you' ? 'opp' : 'you';
+      updateHUD();
+    }
 
-      const normH = Math.max(0, Math.min(1, (ty - ZONE.yMin) / (ZONE.yMax - ZONE.yMin)));
-
-      if (pitch === 'straight') {
-        duration = 0.48 - normH * 0.12;
-        if (Math.random() < 0.16) ty = Math.random() < 0.5 ? 0.34 : 1.88;
-      } else if (pitch === 'knuckle') {
-        duration = 0.98;
-        curveAmp = 0;
-        wobbleFreq = 12.0;
-        knuckleAmp = 0.30 - normH * 0.10;
-      } else if (pitch === 'slide') {
-        startX = -0.28;
-        tx = 0.68;
-        ty = 0.92 + Math.random() * 0.38;
-        duration = 0.80;
-        curveAmp = -0.05;
-        wobbleFreq = 0;
+    function cpuStep(dt) {
+      if (state.mode !== 'cpu' || state.phase !== 'opp_attack') return;
+      state.cpuTimer -= dt;
+      if (state.cpuTimer <= 0) {
+        const pitches = ['straight', 'knuckle', 'slide'];
+        const pitch = pitches[Math.floor(Math.random() * pitches.length)];
+        const outAttempt = Math.random() < 0.22;
+        const targetX = outAttempt ? (Math.random() < 0.5 ? -0.68 : 0.68) : (Math.random() - 0.5) * 0.65;
+        const targetY = outAttempt ? (Math.random() < 0.5 ? 0.35 : 1.75) : 0.8 + Math.random() * 0.6;
+        receiveThrow({
+          startX: state.oppX,
+          startY: 1.25,
+          targetX,
+          targetY,
+          pitch,
+          curveAmp: pitch === 'slide' ? (Math.random() < 0.5 ? -0.25 : 0.25) : 0,
+          knuckleDir: Math.random() < 0.5 ? 1 : -1,
+          knuckleAmp: 0.26,
+          duration: pitch === 'straight' ? 0.58 : pitch === 'knuckle' ? 0.86 : 0.76,
+        });
+        addLog(`CPUがアタック！（${pitch === 'straight' ? 'ストレート' : pitch === 'knuckle' ? '無回転' : 'スライド'}）`, 'text-rose-300');
       }
-
-      playSound('attack');
-      receiveThrow({
-        pitch,
-        startX,
-        targetX: tx,
-        targetY: ty,
-        curveAmp,
-        wobbleFreq,
-        knuckleDir,
-        knuckleAmp,
-        duration,
-      });
     }
 
     function update(dt) {
@@ -1065,7 +1100,6 @@
       if (state.oppFeintAnim > 0) state.oppFeintAnim = Math.max(0, state.oppFeintAnim - dt);
       if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
 
-      // 得点後のインターバル（1.8秒）
       if (state.phase === 'interval') {
         state.intervalTimer -= dt;
         if (state.intervalTimer <= 0) {
@@ -1077,9 +1111,7 @@
             state.phase = 'opp_attack';
             state.actionCount = 0;
             showBanner('相手のサーブ…', 0.9);
-            if (state.mode === 'cpu') {
-              state.cpuTimer = 0.85;
-            }
+            if (state.mode === 'cpu') state.cpuTimer = 0.85;
           }
           state.nextTurnAfterInterval = null;
           updateHUD();
@@ -1087,37 +1119,28 @@
         return;
       }
 
-      // プレイヤー左右移動（A/D・矢印キー） -> 有効ゾーンも連動して平行移動！
       const moveSpeed = 1.95;
       if (state.keys.left) state.playerX = Math.max(-0.85, state.playerX - moveSpeed * dt);
       if (state.keys.right) state.playerX = Math.min(0.85, state.playerX + moveSpeed * dt);
-      if (state.phase === 'juggling' || state.phase === 'my_attack' || state.phase === 'flying_to_you') {
-        updateHUD();
-      }
+      if (state.phase === 'juggling' || state.phase === 'my_attack' || state.phase === 'flying_to_you') updateHUD();
 
       cpuStep(dt);
 
-      // 自分側のお手玉（重力落下物理）
       if (state.phase === 'juggling' && state.kairo.active) {
         state.kairo.vy -= 4.4 * dt;
         state.kairo.y += state.kairo.vy * dt;
         state.kairo.x += (state.playerX - state.kairo.x) * 3.8 * dt;
-
         if (state.kairo.y <= 0.12) {
           awardPoint('opp', 'お手玉中のカイロを落とした！');
           return;
         }
       }
 
-      // カイロ飛行更新
       if (state.kairo.active && (state.phase === 'flying_to_opp' || state.phase === 'flying_to_you')) {
         state.kairo.progress += dt / state.kairo.duration;
         const t = Math.min(1, state.kairo.progress);
-
         const baseX = state.kairo.startX + (state.kairo.targetX - state.kairo.startX) * t;
-        let offsetX = 0;
-        let offsetY = 0;
-
+        let offsetX = 0, offsetY = 0;
         if (state.kairo.pitch === 'knuckle') {
           const late = Math.max(0, (t - 0.65) / 0.35);
           const sharp = late * late;
@@ -1130,7 +1153,6 @@
           offsetX = Math.sin(t * Math.PI) * state.kairo.curveAmp;
           offsetY = Math.sin(t * Math.PI) * 0.12;
         }
-
         state.kairo.x = baseX + offsetX;
         state.kairo.y = state.kairo.startY + (state.kairo.targetY - state.kairo.startY) * t + offsetY;
         state.kairo.z = state.kairo.startZ + (state.kairo.targetZ - state.kairo.startZ) * t;
@@ -1158,7 +1180,6 @@
 
         if (state.phase === 'flying_to_you' && t >= 1) {
           state.kairo.active = false;
-          // 有効ゾーンはコート中央(0)に固定！
           const insideMyZone = isInsideZone(state.kairo.targetX, state.kairo.targetY, 0);
           if (!insideMyZone) {
             state.phase = 'conscience';
@@ -1178,7 +1199,6 @@
       ctx.save();
       if (state.shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
 
-      // 背景
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, '#0f172a');
       bg.addColorStop(0.38, '#1e293b');
@@ -1187,7 +1207,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // コート床
       const nearL = project(-1.05, 0, 0), nearR = project(1.05, 0, 0);
       const farL = project(-1.05, 0, 1), farR = project(1.05, 0, 1);
       ctx.fillStyle = 'rgba(30, 41, 59, 0.58)';
@@ -1207,7 +1226,6 @@
         ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       }
 
-      // 自分の定位置サークル（Base Circle：固定・中央）
       const basePos = project(0, 0, 0.04);
       const outBase = isOutOfBase();
       ctx.save();
@@ -1216,33 +1234,23 @@
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.ellipse(basePos.x, basePos.y, BASE_RADIUS * (w * 0.42), 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = outBase ? '#fda4af' : '#6ee7b7';
       ctx.font = 'bold 10px "Noto Sans JP", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('定位置', basePos.x, basePos.y + 4);
       ctx.restore();
 
-      // 自分の立ち位置マーカー
       const px = project(state.playerX, 0, 0.04);
       ctx.fillStyle = outBase ? '#f43f5e' : '#10b981';
-      ctx.beginPath();
-      ctx.arc(px.x, px.y, 8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(px.x, px.y, 8, 0, Math.PI * 2); ctx.fill();
 
       drawOpponent();
       drawZone(1.0, 0, 'rgba(244, 63, 94, 0.55)', 'rgba(244, 63, 94, 0.08)', '相手有効ゾーン');
-      // 自分の有効ゾーンはコート中央（0）に固定！
       drawZone(0.03, 0, 'rgba(52, 211, 153, 0.72)', 'rgba(52, 211, 153, 0.08)', '有効ゾーン（中央固定）');
 
-      if (state.kairo.active) {
-        drawKairo(state.kairo.x, state.kairo.y, state.kairo.z, state.kairo.pitch);
-      }
-
-      if (state.phase === 'my_attack' || state.phase === 'juggling' || state.phase === 'flying_to_you') {
-        drawReticle();
-      }
+      if (state.kairo.active) drawKairo(state.kairo.x, state.kairo.y, state.kairo.z, state.kairo.pitch);
+      if (state.phase === 'my_attack' || state.phase === 'juggling' || state.phase === 'flying_to_you') drawReticle();
       ctx.restore();
     }
 
@@ -1268,14 +1276,12 @@
       const head = project(state.oppX + feintOffset, 1.55, 0.96);
       const shoulder = project(state.oppX + feintOffset, 1.25, 0.96);
       const s = base.scale;
-
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
       ctx.beginPath(); ctx.ellipse(base.x, base.y, 26 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#e11d48';
       ctx.beginPath(); ctx.roundRect(shoulder.x - 22 * s, shoulder.y, 44 * s, (base.y - shoulder.y) * 0.65, 8 * s); ctx.fill();
       ctx.fillStyle = '#fde68a';
       ctx.beginPath(); ctx.arc(head.x, head.y + 8 * s, 18 * s, 0, Math.PI * 2); ctx.fill();
-
       if (state.oppFeintAnim > 0) {
         ctx.fillStyle = '#fbbf24';
         ctx.font = 'bold 14px "Noto Sans JP", sans-serif';
@@ -1290,20 +1296,15 @@
       const shadow = project(x, 0, z);
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath(); ctx.ellipse(shadow.x, shadow.y, rW * 0.85, rH * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-
       ctx.save();
       ctx.translate(p.x, p.y);
-      const tilt = pitch === 'knuckle' ? Math.sin(performance.now() * 0.022) * 0.25 : 0.08;
-      ctx.rotate(tilt);
-
-      ctx.fillStyle = '#f8fafc';
+      ctx.rotate(pitch === 'knuckle' ? Math.sin(performance.now() * 0.022) * 0.25 : 0.08);
+      ctx.fillStyle = state.feintBoost ? '#fef08a' : '#f8fafc';
       ctx.strokeStyle = pitch === 'knuckle' ? '#38bdf8' : (pitch === 'slide' ? '#a855f7' : '#f97316');
       ctx.lineWidth = Math.max(2, 3 * p.scale);
       ctx.beginPath(); ctx.roundRect(-rW, -rH, rW * 2, rH * 2, 6 * p.scale); ctx.fill(); ctx.stroke();
-
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(-rW + 3 * p.scale, -rH * 0.35, (rW - 3 * p.scale) * 2, rH * 0.7);
-
       ctx.fillStyle = '#ffffff';
       ctx.font = `900 ${Math.max(8, Math.floor(14 * p.scale))}px "Noto Sans JP", sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1315,21 +1316,16 @@
       const z = state.phase === 'flying_to_you' ? 0.03 : 0.96;
       const p = project(state.mouseX, state.mouseY, z);
       const inside = isInsideZone(state.mouseX, state.mouseY, 0);
-
       ctx.save();
       ctx.strokeStyle = state.phase === 'flying_to_you' ? (inside ? '#34d399' : '#f43f5e') : (inside ? '#fb923c' : '#94a3b8');
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(p.x - 22, p.y); ctx.lineTo(p.x + 22, p.y); ctx.moveTo(p.x, p.y - 22); ctx.lineTo(p.x, p.y + 22); ctx.stroke();
       if (state.phase === 'flying_to_you' && !inside) {
-        ctx.fillStyle = '#fda4af';
-        ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fda4af'; ctx.font = 'bold 11px "Noto Sans JP", sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('ゾーン外！', p.x, p.y - 26);
       } else if (state.phase !== 'flying_to_you' && !inside) {
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px "Noto Sans JP", sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('OUT狙い', p.x, p.y - 26);
       }
       ctx.restore();
@@ -1343,42 +1339,29 @@
       requestAnimationFrame(gameLoop);
     }
 
-    // 入力イベント
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
       const pos = unprojectNear(e.clientX - rect.left, e.clientY - rect.top);
       state.mouseX = pos.x;
       state.mouseY = pos.y;
     });
-
     canvas.addEventListener('mousedown', (e) => {
-      if (e.button === 2) {
-        performJuggle();
-        return;
-      }
+      if (e.button === 2) { performJuggle(); return; }
       if (e.button !== 0) return;
-
       if (state.phase === 'my_attack' || state.phase === 'juggling') {
         performAttack();
       } else if (state.phase === 'flying_to_you' && state.kairo.active) {
-        // 有効ゾーン中央固定＆カーソル付近でレシーブ
         const dist = Math.hypot(state.mouseX - state.kairo.x, state.mouseY - state.kairo.y);
         if (state.kairo.progress > 0.32 && dist < 0.42) {
           state.phase = 'juggling';
           state.actionCount = 1;
-          // カイロが来た左右位置へ自動的に一歩踏み出して捕カイロした状態にする！
           state.playerX = Math.max(-0.85, Math.min(0.85, state.kairo.x));
           state.kairo.z = 0.05;
           state.kairo.x = state.playerX;
           state.kairo.y = Math.max(0.9, state.mouseY);
           state.kairo.vy = 2.65;
-
           playSound('receive');
-          if (isOutOfBase()) {
-            addLog('踏み出しレシーブ成功！お手玉中に [A]/[D] で定位置へ戻れ！', 'text-amber-300');
-          } else {
-            addLog('ナイスレシーブ！[Space]でお手玉 / 左クリックで攻撃', 'text-emerald-300');
-          }
+          addLog(isOutOfBase() ? '踏み出しレシーブ成功！お手玉中に [A]/[D] で定位置へ戻れ！' : 'ナイスレシーブ！[Space]でお手玉 / 左クリックで攻撃', isOutOfBase() ? 'text-amber-300' : 'text-emerald-300');
           if (state.mode !== 'cpu' && state.conn?.open) state.conn.send({ type: 'catch' });
           updateHUD();
         } else {
@@ -1386,7 +1369,6 @@
         }
       }
     });
-
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     window.addEventListener('keydown', (e) => {
@@ -1396,11 +1378,9 @@
       if (e.key === '4' || e.key === 'f' || e.key === 'F') setPitch('feint');
       if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') state.keys.left = true;
       if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') state.keys.right = true;
-      if (e.key === ' ') {
-        if (state.phase === 'juggling' || state.phase === 'my_attack') {
-          e.preventDefault();
-          performJuggle();
-        }
+      if (e.key === ' ' && (state.phase === 'juggling' || state.phase === 'my_attack')) {
+        e.preventDefault();
+        performJuggle();
       }
     });
     window.addEventListener('keyup', (e) => {
@@ -1425,10 +1405,8 @@
 
     function goHome() {
       cleanupPeer();
-      state.mode = null;
-      state.phase = 'idle';
-      state.kairo.active = false;
-      state.oppJuggling = false;
+      state.mode = null; state.phase = 'idle';
+      state.kairo.active = false; state.oppJuggling = false; state.feintBoost = false;
       el.networkPanel.classList.add('hidden');
       el.jankenModal.classList.add('hidden');
       el.gameOverModal.classList.add('hidden');
@@ -1449,17 +1427,6 @@
       updateHUD();
       addLog(`プレイヤー名を「${state.myName}」に変更しました。`, 'text-amber-300');
     });
-    el.btnSetTestRating.addEventListener('click', () => {
-      const val = Number(el.inputTestRating.value);
-      if (Number.isNaN(val) || val < 1000) {
-        addLog('レートは1000以上の数値で入力してください。', 'text-rose-400');
-        return;
-      }
-      state.myRating = saveMyRating(val);
-      el.inputTestRating.value = state.myRating;
-      updateHUD();
-      addLog(`テスト用レートを R${state.myRating}（${getRankName(state.myRating)}）に設定しました。`, 'text-sky-300');
-    });
     el.btnHomeCPU.addEventListener('click', () => {
       state.myName = saveMyName(el.inputPlayerName.value);
       el.homeModal.classList.add('hidden');
@@ -1478,7 +1445,7 @@
 
     function resetMatch(sync = true) {
       state.scoreYou = 0; state.scoreOpp = 0;
-      state.actionCount = 0; state.playerX = 0;
+      state.actionCount = 0; state.playerX = 0; state.feintBoost = false;
       state.kairo.active = false; state.oppJuggling = false;
       state.myHand = null; state.oppHand = null;
       el.gameOverModal.classList.add('hidden');
@@ -1510,9 +1477,7 @@
         showBanner('じゃんけん敗北…\n相手が先攻', 1.4);
         addLog('じゃんけん敗北…相手の先攻でスタート', 'text-rose-400 font-bold');
         state.phase = 'opp_attack';
-        if (state.mode === 'cpu') {
-          state.cpuTimer = 0.85;
-        }
+        if (state.mode === 'cpu') state.cpuTimer = 0.85;
       }
       updateHUD();
     }
@@ -1546,7 +1511,6 @@
         el.hostStatus.textContent = '接続完了！試合開始します';
         el.guestStatus.textContent = '接続完了！試合開始します';
         addLog('PeerJS P2P接続に成功しました！', 'text-emerald-400 font-bold');
-        // お互いの現在レート（段位）と名前を送信
         conn.send({ type: 'profile', name: state.myName, rating: state.myRating });
         resetMatch(false);
       });
@@ -1554,12 +1518,8 @@
         if (!data || !data.type) return;
         switch (data.type) {
           case 'profile':
-            if (typeof data.name === 'string' && data.name.trim()) {
-              state.oppName = data.name.trim().slice(0, 14);
-            }
-            if (typeof data.rating === 'number' && data.rating >= 1000) {
-              state.oppRating = Math.floor(data.rating);
-            }
+            if (typeof data.name === 'string' && data.name.trim()) state.oppName = data.name.trim().slice(0, 14);
+            if (typeof data.rating === 'number' && data.rating >= 1000) state.oppRating = Math.floor(data.rating);
             updateHUD();
             break;
           case 'janken': state.oppHand = data.hand; resolveJanken(); break;
@@ -1611,34 +1571,61 @@
           el.hostStatus.className = 'text-xs font-bold text-rose-400';
           addLog('ID発行がタイムアウトしました。プレビュー環境の通信制限の可能性があります。', 'text-rose-400');
         }
-      }, 7000);
+      }, 8000);
 
-      const peer = new Peer({
-        config: {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' },
-          ],
-        },
-      });
-      state.peer = peer;
-
-      peer.on('open', (id) => {
-        opened = true;
+      try {
+        const peer = new Peer({
+          debug: 0,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+            ],
+          },
+        });
+        state.peer = peer;
+        peer.on('open', (id) => {
+          opened = true;
+          clearTimeout(timer);
+          el.hostRoomId.textContent = id;
+          el.hostStatus.textContent = '友達の接続待ち（IDをDiscordで共有）';
+          el.hostStatus.className = 'text-xs font-bold text-emerald-400';
+          addLog(`ルーム作成完了。ID: ${id}`, 'text-orange-300');
+        });
+        peer.on('error', (err) => {
+          clearTimeout(timer);
+          const msg = String(err.message || '');
+          if (msg.includes('SecurityError') || msg.includes('not allowed in Canvas') || msg.includes('WebSocket')) {
+            el.hostRoomId.textContent = 'プレビュー制限';
+            el.hostStatus.textContent = 'CanvasプレビューではWebSocket通信が制限されています。ファイルを保存してブラウザかGitHub Pagesで開いてください。';
+            el.hostStatus.className = 'text-xs font-bold text-amber-400';
+            addLog('Canvasプレビュー環境の制限によりPeerJS（WebSocket）がブロックされました。ダウンロードしてブラウザやGitHub Pagesで開くとP2P対戦できます。', 'text-amber-300');
+          } else {
+            el.hostRoomId.textContent = 'エラー';
+            el.hostStatus.textContent = `接続エラー: ${err.type}`;
+            el.hostStatus.className = 'text-xs font-bold text-rose-400';
+            addLog(`PeerJSエラー: ${err.type} (${msg || '詳細なし'})`, 'text-rose-400');
+          }
+        });
+        peer.on('disconnected', () => {
+          addLog('シグナリングサーバーから切断されました。', 'text-amber-300');
+        });
+        peer.on('connection', (conn) => bindConnEvents(conn));
+      } catch (e) {
         clearTimeout(timer);
-        el.hostRoomId.textContent = id;
-        el.hostStatus.textContent = '友達の接続待ち（IDをDiscordで共有）';
-        el.hostStatus.className = 'text-xs font-bold text-emerald-400';
-        addLog(`ルーム作成完了。ID: ${id}`, 'text-orange-300');
-      });
-      peer.on('error', (err) => {
-        clearTimeout(timer);
-        el.hostRoomId.textContent = 'エラー';
-        el.hostStatus.textContent = `接続エラー: ${err.type}`;
-        el.hostStatus.className = 'text-xs font-bold text-rose-400';
-        addLog(`PeerJSエラー: ${err.type} (${err.message || ''})`, 'text-rose-400');
-      });
-      peer.on('connection', (conn) => bindConnEvents(conn));
+        const msg = String(e && e.message ? e.message : e);
+        if (msg.includes('SecurityError') || msg.includes('not allowed in Canvas') || msg.includes('WebSocket')) {
+          el.hostRoomId.textContent = 'プレビュー制限';
+          el.hostStatus.textContent = 'CanvasプレビューではWebSocket通信が制限されています。ファイルを保存してブラウザかGitHub Pagesで開いてください。';
+          el.hostStatus.className = 'text-xs font-bold text-amber-400';
+          addLog('Canvasプレビュー環境の制限によりPeerJS（WebSocket）がブロックされました。', 'text-amber-300');
+        } else {
+          el.hostRoomId.textContent = 'エラー';
+          el.hostStatus.textContent = 'Peer初期化エラー';
+          el.hostStatus.className = 'text-xs font-bold text-rose-400';
+          addLog(`初期化例外: ${msg}`, 'text-rose-400');
+        }
+      }
     });
 
     el.btnCopyRoomId.addEventListener('click', () => {
@@ -1667,26 +1654,46 @@
       }
       el.guestStatus.textContent = '接続試行中...';
       el.guestStatus.className = 'text-xs font-bold text-amber-400';
-      const peer = new Peer({
-        config: {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' },
-          ],
-        },
-      });
-      state.peer = peer;
-      peer.on('open', () => bindConnEvents(peer.connect(targetId, { reliable: true })));
-      peer.on('error', (err) => {
-        el.guestStatus.textContent = `接続エラー: ${err.type}`;
-        el.guestStatus.className = 'text-xs font-bold text-rose-400';
-        addLog(`PeerJSエラー: ${err.type}`, 'text-rose-400');
-      });
+      try {
+        const peer = new Peer({
+          debug: 0,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+            ],
+          },
+        });
+        state.peer = peer;
+        peer.on('open', () => bindConnEvents(peer.connect(targetId, { reliable: true })));
+        peer.on('error', (err) => {
+          const msg = String(err.message || '');
+          if (msg.includes('SecurityError') || msg.includes('not allowed in Canvas') || msg.includes('WebSocket')) {
+            el.guestStatus.textContent = 'CanvasプレビューではWebSocket通信が制限されています。ファイルを保存してブラウザかGitHub Pagesで開いてください。';
+            el.guestStatus.className = 'text-xs font-bold text-amber-400';
+            addLog('Canvasプレビュー環境の制限によりPeerJS（WebSocket）がブロックされました。', 'text-amber-300');
+          } else {
+            el.guestStatus.textContent = `接続エラー: ${err.type}`;
+            el.guestStatus.className = 'text-xs font-bold text-rose-400';
+            addLog(`PeerJSエラー: ${err.type} (${msg || '詳細なし'})`, 'text-rose-400');
+          }
+        });
+      } catch (e) {
+        const msg = String(e && e.message ? e.message : e);
+        if (msg.includes('SecurityError') || msg.includes('not allowed in Canvas') || msg.includes('WebSocket')) {
+          el.guestStatus.textContent = 'CanvasプレビューではWebSocket通信が制限されています。ファイルを保存してブラウザかGitHub Pagesで開いてください。';
+          el.guestStatus.className = 'text-xs font-bold text-amber-400';
+          addLog('Canvasプレビュー環境の制限によりPeerJS（WebSocket）がブロックされました。', 'text-amber-300');
+        } else {
+          el.guestStatus.textContent = 'Peer初期化エラー';
+          el.guestStatus.className = 'text-xs font-bold text-rose-400';
+          addLog(`初期化例外: ${msg}`, 'text-rose-400');
+        }
+      }
     });
 
     window.onload = function () {
       el.inputPlayerName.value = state.myName;
-      el.inputTestRating.value = state.myRating;
       updateHUD();
       requestAnimationFrame(gameLoop);
     };
