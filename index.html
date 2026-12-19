@@ -461,6 +461,7 @@
       <h2 id="gameOverTitle" class="text-2xl font-black text-white">VICTORY!</h2>
       <p id="gameOverScore" class="text-lg font-bold text-slate-300">5 - 3</p>
       <div id="gameOverRankInfo" class="hidden text-xs sm:text-sm font-bold bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-2.5 text-amber-300"></div>
+      <div id="rematchStatus" class="hidden text-xs font-bold text-sky-300"></div>
       <div class="grid grid-cols-2 gap-2">
         <button id="btnRematch" class="btn-sport w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm shadow-lg">
           もう一戦やる
@@ -490,6 +491,31 @@
           <div id="homePlate" class="name-plate name-plate-lg rank-kyu">
             <span id="homeRankBadge" class="plate-rank">10級 R1000</span>
             <span id="homePlayerName" class="plate-name">プレイヤー</span>
+          </div>
+        </div>
+        <!-- 自分専用の勝率カルテ -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-slate-300 tracking-wider">自分専用 勝率カルテ</span>
+            <span id="statsWinRate" class="text-xs font-black text-emerald-400">勝率 --%</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="bg-slate-950/80 rounded py-1.5 border border-slate-800">
+              <div class="text-[9px] text-slate-400 font-bold">試合</div>
+              <div id="statsGames" class="text-xs font-black text-white">0</div>
+            </div>
+            <div class="bg-slate-950/80 rounded py-1.5 border border-slate-800">
+              <div class="text-[9px] text-slate-400 font-bold">勝</div>
+              <div id="statsWins" class="text-xs font-black text-emerald-400">0</div>
+            </div>
+            <div class="bg-slate-950/80 rounded py-1.5 border border-slate-800">
+              <div class="text-[9px] text-slate-400 font-bold">敗</div>
+              <div id="statsLosses" class="text-xs font-black text-rose-400">0</div>
+            </div>
+            <div class="bg-slate-950/80 rounded py-1.5 border border-slate-800">
+              <div class="text-[9px] text-slate-400 font-bold">最高連勝</div>
+              <div id="statsBestStreak" class="text-xs font-black text-amber-300">0</div>
+            </div>
           </div>
         </div>
         <div>
@@ -601,6 +627,11 @@
       homePlate: document.getElementById('homePlate'),
       homePlayerName: document.getElementById('homePlayerName'),
       homeRankBadge: document.getElementById('homeRankBadge'),
+      statsWinRate: document.getElementById('statsWinRate'),
+      statsGames: document.getElementById('statsGames'),
+      statsWins: document.getElementById('statsWins'),
+      statsLosses: document.getElementById('statsLosses'),
+      statsBestStreak: document.getElementById('statsBestStreak'),
       inputPlayerName: document.getElementById('inputPlayerName'),
       btnSaveName: document.getElementById('btnSaveName'),
       btnHomeCPU: document.getElementById('btnHomeCPU'),
@@ -649,6 +680,7 @@
       gameOverTitle: document.getElementById('gameOverTitle'),
       gameOverScore: document.getElementById('gameOverScore'),
       gameOverRankInfo: document.getElementById('gameOverRankInfo'),
+      rematchStatus: document.getElementById('rematchStatus'),
       btnRematch: document.getElementById('btnRematch'),
       rulesModal: document.getElementById('rulesModal'),
       btnOpenRules: document.getElementById('btnOpenRules'),
@@ -661,6 +693,7 @@
     const RATE_STORAGE_KEY = 'extreme_kaironing_rating_v1';
     const RATE_RESET_FLAG_KEY = 'extreme_kaironing_reset_done_v1';
     const NAME_STORAGE_KEY = 'extreme_kaironing_name_v1';
+    const STATS_STORAGE_KEY = 'extreme_kaironing_stats_v1';
     const RANK_TABLE = [
       { min: 2300, name: '殿堂' },
       { min: 2000, name: '達人' },
@@ -716,6 +749,38 @@
       try { localStorage.setItem(NAME_STORAGE_KEY, cleaned); } catch {}
       return cleaned;
     }
+    function loadMyStats() {
+      const fallback = { games: 0, wins: 0, losses: 0, streak: 0, bestStreak: 0 };
+      try {
+        const raw = localStorage.getItem(STATS_STORAGE_KEY);
+        if (!raw) return fallback;
+        const p = JSON.parse(raw);
+        return {
+          games: Math.max(0, Number(p.games) || 0),
+          wins: Math.max(0, Number(p.wins) || 0),
+          losses: Math.max(0, Number(p.losses) || 0),
+          streak: Math.max(0, Number(p.streak) || 0),
+          bestStreak: Math.max(0, Number(p.bestStreak) || 0),
+        };
+      } catch {
+        return fallback;
+      }
+    }
+    function saveMyStats(stats) {
+      try { localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats)); } catch {}
+    }
+    function recordMatchResult(won) {
+      state.stats.games++;
+      if (won) {
+        state.stats.wins++;
+        state.stats.streak++;
+        if (state.stats.streak > state.stats.bestStreak) state.stats.bestStreak = state.stats.streak;
+      } else {
+        state.stats.losses++;
+        state.stats.streak = 0;
+      }
+      saveMyStats(state.stats);
+    }
     function getRankName(rating) {
       for (const r of RANK_TABLE) if (rating >= r.min) return r.name;
       return '10級';
@@ -746,6 +811,9 @@
       oppName: 'CPU',
       myRating: loadMyRating(),
       oppRating: 1000,
+      stats: loadMyStats(),
+      rematchMe: false,
+      rematchOpp: false,
       myHand: null,
       oppHand: null,
       scoreYou: 0,
@@ -867,6 +935,14 @@
       el.homePlayerName.textContent = state.myName;
       el.homeRankBadge.textContent = `${myRank} R${state.myRating}`;
       applyPlateClass(el.homePlate, myCls);
+
+      const st = state.stats;
+      const winRate = st.games > 0 ? Math.round((st.wins / st.games) * 100) : null;
+      el.statsWinRate.textContent = winRate === null ? '勝率 --%' : `勝率 ${winRate}%`;
+      el.statsGames.textContent = st.games;
+      el.statsWins.textContent = st.wins;
+      el.statsLosses.textContent = st.losses;
+      el.statsBestStreak.textContent = st.bestStreak;
 
       el.labelYou.textContent = state.myName;
       el.rankBadgeYou.textContent = `${myRank} R${state.myRating}`;
@@ -1073,10 +1149,17 @@
       const lose = (state.scoreOpp >= 5 && state.scoreOpp - state.scoreYou >= 2) || state.scoreOpp >= 10;
       if (win || lose) {
         state.phase = 'gameover';
+        state.rematchMe = false;
+        state.rematchOpp = false;
+        el.rematchStatus.classList.add('hidden');
+        el.rematchStatus.textContent = '';
+        el.btnRematch.disabled = false;
+        el.btnRematch.textContent = 'もう一戦やる';
         el.gameOverEmoji.textContent = win ? '🏆' : '😭';
         el.gameOverTitle.textContent = win ? 'VICTORY!' : 'DEFEAT...';
         el.gameOverScore.textContent = `${state.scoreYou} - ${state.scoreOpp}`;
         if (state.mode !== 'cpu') {
+          recordMatchResult(win);
           const delta = calcEloDelta(state.myRating, state.oppRating, win);
           state.myRating = saveMyRating(state.myRating + delta);
           el.gameOverRankInfo.textContent = `レート変動：${delta >= 0 ? '+' : ''}${delta} → R${state.myRating}（${getRankName(state.myRating)}）`;
@@ -1437,9 +1520,13 @@
     el.btnCloseRules.addEventListener('click', () => el.rulesModal.classList.add('hidden'));
 
     function goHome() {
+      if (state.mode !== 'cpu' && state.conn?.open) {
+        try { state.conn.send({ type: 'rematch_cancel' }); } catch {}
+      }
       cleanupPeer();
       state.mode = null; state.phase = 'idle';
       state.kairo.active = false; state.oppJuggling = false; state.feintBoost = false;
+      state.rematchMe = false; state.rematchOpp = false;
       el.networkPanel.classList.add('hidden');
       el.jankenModal.classList.add('hidden');
       el.gameOverModal.classList.add('hidden');
@@ -1480,7 +1567,11 @@
       state.scoreYou = 0; state.scoreOpp = 0;
       state.actionCount = 0; state.playerX = 0; state.feintBoost = false;
       state.kairo.active = false; state.oppJuggling = false;
+      state.rematchMe = false; state.rematchOpp = false;
       state.myHand = null; state.oppHand = null;
+      el.rematchStatus.classList.add('hidden');
+      el.btnRematch.disabled = false;
+      el.btnRematch.textContent = 'もう一戦やる';
       el.gameOverModal.classList.add('hidden');
       el.conscienceModal.classList.add('hidden');
       el.jankenModal.classList.remove('hidden');
@@ -1491,7 +1582,28 @@
     }
 
     el.btnJankenReset.addEventListener('click', () => resetMatch(true));
-    el.btnRematch.addEventListener('click', () => resetMatch(true));
+    el.btnRematch.addEventListener('click', () => {
+      if (state.mode === 'cpu') {
+        resetMatch(false);
+        return;
+      }
+      if (!state.conn?.open) {
+        el.rematchStatus.textContent = '相手との接続が切れています。ホームに戻ってください。';
+        el.rematchStatus.classList.remove('hidden');
+        el.btnRematch.disabled = true;
+        return;
+      }
+      state.rematchMe = true;
+      el.btnRematch.disabled = true;
+      el.btnRematch.textContent = '再戦待機中…';
+      state.conn.send({ type: 'rematch_req' });
+      if (state.rematchOpp) {
+        resetMatch(true);
+      } else {
+        el.rematchStatus.textContent = '相手の再戦（継続）待ち…';
+        el.rematchStatus.classList.remove('hidden');
+      }
+    });
 
     function resolveJanken() {
       if (state.myHand === null || state.oppHand === null) return;
@@ -1510,7 +1622,9 @@
         showBanner('じゃんけん敗北…\n相手が先攻', 1.4);
         addLog('じゃんけん敗北…相手の先攻でスタート', 'text-rose-400 font-bold');
         state.phase = 'opp_attack';
-        if (state.mode === 'cpu') state.cpuTimer = 0.85;
+        if (state.mode === 'cpu') {
+          state.cpuTimer = 0.85;
+        }
       }
       updateHUD();
     }
@@ -1551,8 +1665,12 @@
         if (!data || !data.type) return;
         switch (data.type) {
           case 'profile':
-            if (typeof data.name === 'string' && data.name.trim()) state.oppName = data.name.trim().slice(0, 14);
-            if (typeof data.rating === 'number' && data.rating >= 1000) state.oppRating = Math.floor(data.rating);
+            if (typeof data.name === 'string' && data.name.trim()) {
+              state.oppName = data.name.trim().slice(0, 14);
+            }
+            if (typeof data.rating === 'number' && data.rating >= 1000) {
+              state.oppRating = Math.floor(data.rating);
+            }
             updateHUD();
             break;
           case 'janken': state.oppHand = data.hand; resolveJanken(); break;
@@ -1561,6 +1679,23 @@
           case 'catch': state.kairo.active = false; state.phase = 'opp_attack'; addLog('相手がレシーブ！', 'text-rose-300'); updateHUD(); break;
           case 'juggle': addLog('相手がお手玉でタイミングをずらしている！', 'text-indigo-300'); break;
           case 'score': awardPoint(data.winner, data.reason, false); break;
+          case 'rematch_req':
+            state.rematchOpp = true;
+            if (state.rematchMe) {
+              resetMatch(true);
+            } else {
+              el.rematchStatus.textContent = '相手が「もう一戦」を希望しています！';
+              el.rematchStatus.classList.remove('hidden');
+            }
+            break;
+          case 'rematch_cancel':
+            state.rematchOpp = false;
+            if (state.phase === 'gameover') {
+              el.rematchStatus.textContent = '相手がホームに戻りました。';
+              el.rematchStatus.classList.remove('hidden');
+              el.btnRematch.disabled = true;
+            }
+            break;
           case 'reset': resetMatch(false); break;
         }
       });
@@ -1568,6 +1703,11 @@
         state.connected = false;
         el.connBadge.textContent = '切断';
         addLog('相手との接続が切れました。', 'text-rose-400');
+        if (state.phase === 'gameover') {
+          el.rematchStatus.textContent = '相手との接続が切れました。';
+          el.rematchStatus.classList.remove('hidden');
+          el.btnRematch.disabled = true;
+        }
       });
     }
 
@@ -1604,7 +1744,7 @@
           el.hostStatus.className = 'text-xs font-bold text-rose-400';
           addLog('ID発行がタイムアウトしました。プレビュー環境の通信制限の可能性があります。', 'text-rose-400');
         }
-      }, 8000);
+      }, 7000);
 
       try {
         const peer = new Peer({
@@ -1617,6 +1757,7 @@
           },
         });
         state.peer = peer;
+
         peer.on('open', (id) => {
           opened = true;
           clearTimeout(timer);
@@ -1629,26 +1770,23 @@
           clearTimeout(timer);
           const msg = String(err.message || '');
           if (msg.includes('SecurityError') || msg.includes('not allowed in Canvas') || msg.includes('WebSocket')) {
-            el.hostRoomId.textContent = 'プレビュー制限';
+            el.hostRoomId.textContent = '制限中';
             el.hostStatus.textContent = 'CanvasプレビューではWebSocket通信が制限されています。ファイルを保存してブラウザかGitHub Pagesで開いてください。';
             el.hostStatus.className = 'text-xs font-bold text-amber-400';
-            addLog('Canvasプレビュー環境の制限によりPeerJS（WebSocket）がブロックされました。ダウンロードしてブラウザやGitHub Pagesで開くとP2P対戦できます。', 'text-amber-300');
+            addLog('Canvasプレビュー環境の制限によりPeerJS（WebSocket）がブロックされました。', 'text-amber-300');
           } else {
             el.hostRoomId.textContent = 'エラー';
             el.hostStatus.textContent = `接続エラー: ${err.type}`;
             el.hostStatus.className = 'text-xs font-bold text-rose-400';
-            addLog(`PeerJSエラー: ${err.type} (${msg || '詳細なし'})`, 'text-rose-400');
+            addLog(`PeerJSエラー: ${err.type} (${msg})`, 'text-rose-400');
           }
-        });
-        peer.on('disconnected', () => {
-          addLog('シグナリングサーバーから切断されました。', 'text-amber-300');
         });
         peer.on('connection', (conn) => bindConnEvents(conn));
       } catch (e) {
         clearTimeout(timer);
         const msg = String(e && e.message ? e.message : e);
         if (msg.includes('SecurityError') || msg.includes('not allowed in Canvas') || msg.includes('WebSocket')) {
-          el.hostRoomId.textContent = 'プレビュー制限';
+          el.hostRoomId.textContent = '制限中';
           el.hostStatus.textContent = 'CanvasプレビューではWebSocket通信が制限されています。ファイルを保存してブラウザかGitHub Pagesで開いてください。';
           el.hostStatus.className = 'text-xs font-bold text-amber-400';
           addLog('Canvasプレビュー環境の制限によりPeerJS（WebSocket）がブロックされました。', 'text-amber-300');
@@ -1663,7 +1801,7 @@
 
     el.btnCopyRoomId.addEventListener('click', () => {
       const id = el.hostRoomId.textContent;
-      if (!id || id === '発行中...' || id === 'エラー' || id === '読込エラー') return;
+      if (!id || id === '発行中...' || id === 'エラー' || id === '読込エラー' || id === '制限中') return;
       const ta = document.createElement('textarea');
       ta.value = id; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); el.btnCopyRoomId.textContent = 'コピー済!'; setTimeout(() => (el.btnCopyRoomId.textContent = 'コピー'), 1500); } catch {}
