@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>エクストリームカイロニング Online v3.4</title>
+  <title>エクストリームカイロニング Online v3.6</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- PeerJS (WebRTC P2P通信用 CDN) -->
@@ -35,6 +35,42 @@
     .btn-sport:active {
       transform: scale(0.95);
     }
+    /* 段位別ネームタグ装飾 */
+    .rank-kyu {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .rank-dan-low {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.28));
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+    }
+    .rank-dan-high {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.32), rgba(220, 38, 38, 0.32));
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.75);
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.35);
+    }
+    .rank-meijin {
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8, #f8fafc);
+      color: #0f172a;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 0 12px rgba(226, 232, 240, 0.55);
+    }
+    .rank-tatsujin {
+      background: linear-gradient(135deg, #7e22ce, #c084fc, #6b21a8);
+      color: #faf5ff;
+      border: 1px solid #e9d5ff;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.65);
+    }
+    .rank-dendo {
+      background: linear-gradient(135deg, #f59e0b, #fef08a, #d97706);
+      color: #451a03;
+      border: 1px solid #fef9c3;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
@@ -49,13 +85,19 @@
         <div>
           <h1 class="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-2 flex-wrap">
             エクストリームカイロニング
-            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v3.4 踏み出し復活＆高さ変化</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">v3.6 ホーム＆ネームタグ</span>
           </h1>
-          <p class="text-[11px] text-slate-400">GitHub Pages + PeerJS P2P 対戦（シングルス：5点先取 / デュース上限10点）</p>
+          <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+            <span id="headerPlayerName" class="text-xs font-black text-white">プレイヤー</span>
+            <span id="headerRankBadge" class="px-2 py-0.5 rounded text-[10px] font-black rank-kyu">10級 R1000</span>
+          </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btnGoHome" class="btn-sport px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          ホーム
+        </button>
         <button id="btnModeCPU" class="btn-sport px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow">
           1人テスト（CPU戦）
         </button>
@@ -263,9 +305,72 @@
       <h2 id="gameOverTitle" class="text-2xl font-black text-white">VICTORY!</h2>
       <p id="gameOverScore" class="text-lg font-bold text-slate-300">5 - 3</p>
       <div id="gameOverRankInfo" class="hidden text-xs sm:text-sm font-bold bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-2.5 text-amber-300"></div>
-      <button id="btnRematch" class="btn-sport w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm shadow-lg">
-        もう一戦やる（リセット）
-      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnRematch" class="btn-sport w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-sm shadow-lg">
+          もう一戦やる
+        </button>
+        <button id="btnGameOverHome" class="btn-sport w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-sm border border-slate-700">
+          ホームに戻る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ホーム画面オーバーレイ -->
+  <div id="homeModal" class="fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1">
+        <div class="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 items-center justify-center shadow-lg shadow-orange-500/30 font-black text-white text-2xl mb-1">
+          熱
+        </div>
+        <h2 class="text-xl font-black text-white">エクストリームカイロニング</h2>
+        <p class="text-xs text-slate-400">Online P2P 対戦 / 段位レート対応</p>
+      </div>
+
+      <!-- プレイヤー名 & 現在の段位 -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-400">現在の段位</span>
+          <span id="homeRankBadge" class="px-2.5 py-0.5 rounded text-xs font-black rank-kyu">10級 R1000</span>
+        </div>
+        <div>
+          <label for="inputPlayerName" class="block text-xs font-bold text-slate-400 mb-1">プレイヤー名</label>
+          <div class="flex gap-2">
+            <input id="inputPlayerName" type="text" maxlength="14" placeholder="名前を入力（例: カイロ太郎）" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+            <button id="btnSaveName" class="btn-sport px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-black whitespace-nowrap">
+              保存
+            </button>
+          </div>
+        </div>
+        <!-- UI確認用：レート直接変更 -->
+        <div class="pt-2 border-t border-slate-800">
+          <label for="inputTestRating" class="block text-[11px] font-bold text-slate-400 mb-1">UI確認用：レート設定（1000以上）</label>
+          <div class="flex gap-2">
+            <input id="inputTestRating" type="number" min="1000" step="10" placeholder="例: 1800" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 font-mono" />
+            <button id="btnSetTestRating" class="btn-sport px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-black whitespace-nowrap">
+              反映
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- モード選択ボタン -->
+      <div class="space-y-2">
+        <button id="btnHomeCPU" class="btn-sport w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow">
+          1人テスト（CPU戦）
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnHomeHost" class="btn-sport py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs sm:text-sm shadow">
+            部屋を作る（ホスト）
+          </button>
+          <button id="btnHomeGuest" class="btn-sport py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm shadow">
+            部屋に参加（ゲスト）
+          </button>
+        </div>
+        <button id="btnHomeRules" class="btn-sport w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700">
+          ルール確認
+        </button>
+      </div>
     </div>
   </div>
 
@@ -340,6 +445,20 @@
     }
 
     const el = {
+      btnGoHome: document.getElementById('btnGoHome'),
+      headerPlayerName: document.getElementById('headerPlayerName'),
+      headerRankBadge: document.getElementById('headerRankBadge'),
+      homeModal: document.getElementById('homeModal'),
+      homeRankBadge: document.getElementById('homeRankBadge'),
+      inputPlayerName: document.getElementById('inputPlayerName'),
+      btnSaveName: document.getElementById('btnSaveName'),
+      inputTestRating: document.getElementById('inputTestRating'),
+      btnSetTestRating: document.getElementById('btnSetTestRating'),
+      btnHomeCPU: document.getElementById('btnHomeCPU'),
+      btnHomeHost: document.getElementById('btnHomeHost'),
+      btnHomeGuest: document.getElementById('btnHomeGuest'),
+      btnHomeRules: document.getElementById('btnHomeRules'),
+      btnGameOverHome: document.getElementById('btnGameOverHome'),
       btnModeCPU: document.getElementById('btnModeCPU'),
       btnModeHost: document.getElementById('btnModeHost'),
       btnModeGuest: document.getElementById('btnModeGuest'),
@@ -390,6 +509,7 @@
 
     // 段位・レートシステム（localStorageに保存）
     const RATE_STORAGE_KEY = 'extreme_kaironing_rating_v1';
+    const NAME_STORAGE_KEY = 'extreme_kaironing_name_v1';
     const RANK_TABLE = [
       { min: 2300, name: '殿堂' },
       { min: 2000, name: '達人' },
@@ -429,11 +549,34 @@
       return clamped;
     }
 
+    function loadMyName() {
+      try {
+        const saved = localStorage.getItem(NAME_STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim().slice(0, 14);
+      } catch {}
+      return 'プレイヤー';
+    }
+
+    function saveMyName(name) {
+      const cleaned = (name || '').trim().slice(0, 14) || 'プレイヤー';
+      try { localStorage.setItem(NAME_STORAGE_KEY, cleaned); } catch {}
+      return cleaned;
+    }
+
     function getRankName(rating) {
       for (const r of RANK_TABLE) {
         if (rating >= r.min) return r.name;
       }
       return '10級';
+    }
+
+    function getRankClass(rating) {
+      if (rating >= 2300) return 'rank-dendo';
+      if (rating >= 2000) return 'rank-tatsujin';
+      if (rating >= 1800) return 'rank-meijin';
+      if (rating >= 1380) return 'rank-dan-high';
+      if (rating >= 1150) return 'rank-dan-low';
+      return 'rank-kyu';
     }
 
     function calcEloDelta(myR, oppR, won) {
@@ -448,6 +591,8 @@
       peer: null,
       conn: null,
       connected: false,
+      myName: loadMyName(),
+      oppName: 'CPU',
       myRating: loadMyRating(),
       oppRating: 1000,
       myHand: null,
@@ -564,11 +709,30 @@
     function updateHUD() {
       el.scoreYou.textContent = state.scoreYou;
       el.scoreOpp.textContent = state.scoreOpp;
-      el.rankBadgeYou.textContent = `${getRankName(state.myRating)} R${state.myRating}`;
+
+      const myRankName = getRankName(state.myRating);
+      const myRankClass = getRankClass(state.myRating);
+      const myRankText = `${myRankName} R${state.myRating}`;
+
+      el.headerPlayerName.textContent = state.myName;
+      el.headerRankBadge.textContent = myRankText;
+      el.headerRankBadge.className = `px-2 py-0.5 rounded text-[10px] font-black ${myRankClass}`;
+
+      el.homeRankBadge.textContent = myRankText;
+      el.homeRankBadge.className = `px-2.5 py-0.5 rounded text-xs font-black ${myRankClass}`;
+
+      el.labelYou.textContent = state.myName;
+      el.rankBadgeYou.textContent = myRankText;
+      el.rankBadgeYou.className = `px-1.5 py-0.5 rounded text-[10px] font-black ${myRankClass}`;
+
       if (state.mode === 'cpu' || !state.mode) {
+        el.labelOpp.textContent = '相手 (CPU)';
         el.rankBadgeOpp.textContent = 'CPU';
+        el.rankBadgeOpp.className = 'px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-black';
       } else {
+        el.labelOpp.textContent = state.oppName;
         el.rankBadgeOpp.textContent = `${getRankName(state.oppRating)} R${state.oppRating}`;
+        el.rankBadgeOpp.className = `px-1.5 py-0.5 rounded text-[10px] font-black ${getRankClass(state.oppRating)}`;
       }
 
       if (isOutOfBase()) {
@@ -632,7 +796,7 @@
           el.gameOverRankInfo.classList.remove('hidden');
 
           if (state.conn?.open) {
-            state.conn.send({ type: 'profile', rating: state.myRating });
+            state.conn.send({ type: 'profile', name: state.myName, rating: state.myRating });
           }
           addLog(`レート更新: ${oldR} → ${newR} (${sign}) [${newRank}]`, 'text-amber-300 font-bold');
         } else {
@@ -1259,6 +1423,59 @@
     el.btnOpenRules.addEventListener('click', () => el.rulesModal.classList.remove('hidden'));
     el.btnCloseRules.addEventListener('click', () => el.rulesModal.classList.add('hidden'));
 
+    function goHome() {
+      cleanupPeer();
+      state.mode = null;
+      state.phase = 'idle';
+      state.kairo.active = false;
+      state.oppJuggling = false;
+      el.networkPanel.classList.add('hidden');
+      el.jankenModal.classList.add('hidden');
+      el.gameOverModal.classList.add('hidden');
+      el.conscienceModal.classList.add('hidden');
+      el.connBadge.textContent = '未接続';
+      el.connBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+      el.inputPlayerName.value = state.myName;
+      el.homeModal.classList.remove('hidden');
+      updateHUD();
+    }
+
+    el.btnGoHome.addEventListener('click', goHome);
+    el.btnGameOverHome.addEventListener('click', goHome);
+    el.btnHomeRules.addEventListener('click', () => el.rulesModal.classList.remove('hidden'));
+    el.btnSaveName.addEventListener('click', () => {
+      state.myName = saveMyName(el.inputPlayerName.value);
+      el.inputPlayerName.value = state.myName;
+      updateHUD();
+      addLog(`プレイヤー名を「${state.myName}」に変更しました。`, 'text-amber-300');
+    });
+    el.btnSetTestRating.addEventListener('click', () => {
+      const val = Number(el.inputTestRating.value);
+      if (Number.isNaN(val) || val < 1000) {
+        addLog('レートは1000以上の数値で入力してください。', 'text-rose-400');
+        return;
+      }
+      state.myRating = saveMyRating(val);
+      el.inputTestRating.value = state.myRating;
+      updateHUD();
+      addLog(`テスト用レートを R${state.myRating}（${getRankName(state.myRating)}）に設定しました。`, 'text-sky-300');
+    });
+    el.btnHomeCPU.addEventListener('click', () => {
+      state.myName = saveMyName(el.inputPlayerName.value);
+      el.homeModal.classList.add('hidden');
+      el.btnModeCPU.click();
+    });
+    el.btnHomeHost.addEventListener('click', () => {
+      state.myName = saveMyName(el.inputPlayerName.value);
+      el.homeModal.classList.add('hidden');
+      el.btnModeHost.click();
+    });
+    el.btnHomeGuest.addEventListener('click', () => {
+      state.myName = saveMyName(el.inputPlayerName.value);
+      el.homeModal.classList.add('hidden');
+      el.btnModeGuest.click();
+    });
+
     function resetMatch(sync = true) {
       state.scoreYou = 0; state.scoreOpp = 0;
       state.actionCount = 0; state.playerX = 0;
@@ -1329,18 +1546,21 @@
         el.hostStatus.textContent = '接続完了！試合開始します';
         el.guestStatus.textContent = '接続完了！試合開始します';
         addLog('PeerJS P2P接続に成功しました！', 'text-emerald-400 font-bold');
-        // お互いの現在レート（段位）を送信
-        conn.send({ type: 'profile', rating: state.myRating });
+        // お互いの現在レート（段位）と名前を送信
+        conn.send({ type: 'profile', name: state.myName, rating: state.myRating });
         resetMatch(false);
       });
       conn.on('data', (data) => {
         if (!data || !data.type) return;
         switch (data.type) {
           case 'profile':
+            if (typeof data.name === 'string' && data.name.trim()) {
+              state.oppName = data.name.trim().slice(0, 14);
+            }
             if (typeof data.rating === 'number' && data.rating >= 1000) {
               state.oppRating = Math.floor(data.rating);
-              updateHUD();
             }
+            updateHUD();
             break;
           case 'janken': state.oppHand = data.hand; resolveJanken(); break;
           case 'throw': receiveThrow(data); break;
@@ -1359,19 +1579,19 @@
     }
 
     el.btnModeCPU.addEventListener('click', () => {
+      el.homeModal.classList.add('hidden');
       cleanupPeer(); state.mode = 'cpu';
       el.networkPanel.classList.add('hidden');
-      el.labelYou.textContent = 'あなた (YOU)'; el.labelOpp.textContent = '相手 (CPU)';
       el.connBadge.textContent = 'CPUテスト';
       addLog('1人テスト（CPU戦）を開始しました。', 'text-emerald-300');
       resetMatch(false);
     });
 
     el.btnModeHost.addEventListener('click', () => {
+      el.homeModal.classList.add('hidden');
       cleanupPeer(); state.mode = 'host';
       el.networkPanel.classList.remove('hidden');
       el.hostUI.classList.remove('hidden'); el.guestUI.classList.add('hidden');
-      el.labelYou.textContent = 'あなた (HOST)'; el.labelOpp.textContent = '相手 (GUEST)';
       el.hostRoomId.textContent = '発行中...';
       el.hostStatus.textContent = 'シグナリングサーバーに接続中...';
       el.hostStatus.className = 'text-xs font-bold text-amber-400';
@@ -1431,10 +1651,10 @@
     });
 
     el.btnModeGuest.addEventListener('click', () => {
+      el.homeModal.classList.add('hidden');
       cleanupPeer(); state.mode = 'guest';
       el.networkPanel.classList.remove('hidden');
       el.hostUI.classList.add('hidden'); el.guestUI.classList.remove('hidden');
-      el.labelYou.textContent = 'あなた (GUEST)'; el.labelOpp.textContent = '相手 (HOST)';
     });
 
     el.btnConnectGuest.addEventListener('click', () => {
@@ -1465,6 +1685,8 @@
     });
 
     window.onload = function () {
+      el.inputPlayerName.value = state.myName;
+      el.inputTestRating.value = state.myRating;
       updateHUD();
       requestAnimationFrame(gameLoop);
     };
